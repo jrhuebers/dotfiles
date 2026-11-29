@@ -24,8 +24,8 @@ description: TEMPLATE — complete this skill during machine provisioning with t
 - **Home and persistent-storage locations:** [non-secret local paths]
 - **Network boundaries:** [VPN, proxy, outbound-access, or firewall facts that
   affect administration]
-- **Local administration documentation:** [path to the local admin-doc map and
-  the relevant documents]
+- **Local administration documentation:** [canonical `~/admin-docs/INDEX.md`
+  and relevant topic documents; any legacy map should point to the index]
 
 Before administering a machine, consult the portable machine registry at
 `~/dotfiles/docs/machine-registry.md` for its role and relationships. Record
@@ -39,12 +39,14 @@ state in the local `~/admin-docs/` files.
 
 - **Cluster role:** [login/access host, compute host, controller, or other —
   verified, not inferred from Slurm client commands]
-- **Scheduler policy:** Submit substantial or intensive work through Slurm;
-  do not run intensive CPU, memory, or GPU operations on a shared login node.
-  Lightweight, short operations may run in an existing user-owned allocation
-  (including mission-control); do not submit a nested job just because Slurm
-  is available. Specify local submission, read-only check, and prohibited
-  scheduler or other-user actions.
+- **Scheduler policy:** Submit substantial or intensive work through the site's
+  approved scheduler or compute platform (for example, Slurm or Run:AI);
+  verify which workflow applies rather than assuming Slurm is available.
+  Do not run intensive CPU, memory, or GPU operations on a shared login node.
+  Lightweight, short operations may use an existing user-owned allocation or
+  workload; do not submit a nested job just because a scheduler is available.
+  Specify local submission, read-only checks, and prohibited scheduler or
+  other-user actions.
 - **Service-change policy:** [authorization and documented procedure required
   before system-wide changes]
 - **Package policy:** [user-local versus system package rules]
@@ -73,8 +75,10 @@ Before making a change:
 After making a change:
 
 1. Verify the intended service, configuration, or package state.
-2. Update the local administration documentation and its map with durable
-   machine-specific knowledge.
+2. Update the relevant local topic documents and `~/admin-docs/INDEX.md` with
+   durable machine-specific knowledge. Separate current guidance from dated
+   history. Keep frequently changing facts, such as numeric tariffs, in one
+   authoritative topic document and link to it rather than duplicating them.
 3. Update portable `~/dotfiles/docs/` only when the repository-managed setup
    changed; never add this machine's private paths, identifiers, operational
    state, or secrets there.
