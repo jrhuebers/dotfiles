@@ -1,4 +1,5 @@
-/* Compact rendered list boundaries without removing Markdown separators.
+/* Compact lists and their lead-in without removing Markdown separators.
+   A new paragraph AFTER a list keeps the ordinary prose paragraph gap.
    Keep one source blank line after a list to end its final item. */
 .markdown-rendered :is(ul, ol) {
   margin-block: var(--compact-block-gap, 4px);
@@ -11,15 +12,9 @@
 .markdown-rendered p:has(+ :is(ul, ol)) {
   margin-block-end: var(--compact-block-gap, 4px);
 }
-.markdown-rendered :is(ul, ol) + p {
-  margin-block-start: var(--compact-block-gap, 4px);
-}
 
 /* Obsidian Reading view wraps successive blocks in .el-* containers.
-   Reduce adjacent paragraph margins too, so they do not mask the list margin. */
+   Compact only the lead-in; leave the following paragraph's margin alone. */
 .markdown-preview-view .el-p:has(+ :is(.el-ul, .el-ol)) > p {
   margin-block-end: var(--compact-block-gap, 4px);
-}
-.markdown-preview-view :is(.el-ul, .el-ol) + .el-p > p {
-  margin-block-start: var(--compact-block-gap, 4px);
 }
