@@ -140,6 +140,12 @@ The first four get muted green styling and different icons. Proofs have a
 neutral transparent style and a visual end-of-proof square. Keep `>` on blank
 lines within a callout. You can write an explicit title/number yourself; this
 CSS does **not** implement theorem counters or LaTeX cross-reference machinery.
+Callout bodies use an **8px entry gap** below the title and no trailing margin
+on their last block. The existing box padding supplies the bottom inset instead
+of stacking a full 32px paragraph margin on top of it. Interior paragraph spacing
+and the separate equation-spacing rules are unchanged; this applies to native
+callouts generally, not to ordinary prose outside the boxes.
+
 For durable references, use ordinary Obsidian heading links or block IDs rather
 than assuming a displayed heading number is a permanent label.
 
