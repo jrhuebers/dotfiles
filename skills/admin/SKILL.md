@@ -24,14 +24,18 @@ description: TEMPLATE — complete this skill during machine provisioning with t
 - **Home and persistent-storage locations:** [non-secret local paths]
 - **Network boundaries:** [VPN, proxy, outbound-access, or firewall facts that
   affect administration]
-- **Local administration documentation:** [canonical `~/admin-docs/INDEX.md`
-  and relevant topic documents; any legacy map should point to the index]
+- **Local administration documentation:** `~/admin-docs/INDEX.md` (the canonical
+  index of this machine's relevant local administration documents; any legacy
+  map should point to this index)
 
-Before administering a machine, consult the portable machine registry at
-`~/dotfiles/docs/machine-registry.md` for its role and relationships. Record
-stable hardware, OS, purpose, and public SSH-key facts there when adding or
-retiring a machine; keep mutable host-specific procedures and operational
-state in the local `~/admin-docs/` files.
+Before administering a machine, consult `~/admin-docs/INDEX.md` to find its
+current local procedures, and consult the portable machine registry at
+`~/dotfiles/docs/machine-registry.md` for its role and relationships. Keep
+`INDEX.md` inside `~/admin-docs/` on every machine; do not use the separate
+`~/admin-docs-map.md` convention. Record stable hardware, OS, purpose, and
+public SSH-key facts in the portable registry when adding or retiring a
+machine; keep mutable host-specific procedures and operational state in local
+`~/admin-docs/` files.
 
 ## Role-specific boundaries
 
@@ -76,7 +80,8 @@ After making a change:
 
 1. Verify the intended service, configuration, or package state.
 2. Update the relevant local topic documents and `~/admin-docs/INDEX.md` with
-   durable machine-specific knowledge. Separate current guidance from dated
+   durable machine-specific knowledge; keep the index accurate whenever local
+   documents are added, renamed, or removed. Separate current guidance from dated
    history. Keep frequently changing facts, such as numeric tariffs, in one
    authoritative topic document and link to it rather than duplicating them.
 3. Update portable `~/dotfiles/docs/` only when the repository-managed setup

@@ -20,17 +20,25 @@ install -m 0644 ~/dotfiles/skills/admin/SKILL.md \
 
 Then complete `~/.pi/agent/skills/admin/SKILL.md` **on that machine**:
 
-1. Replace all bracketed template fields with verified platform, role,
-   package/service, network, storage, and local-documentation facts.
-2. Keep only the shared-cluster or personal-device/server section that applies.
-3. Add the machine's safe operational boundaries, routine checks, and rollback
+1. Ensure `~/admin-docs/` exists and create `~/admin-docs/INDEX.md` as its
+   index. Link the machine's relevant local administration documents; update
+   this index whenever those documents are added, renamed, or removed. If the
+   machine has the older `~/admin-docs-map.md`, preserve its useful content in
+   `~/admin-docs/INDEX.md`, repair any links affected by the move, update local
+   references, and remove the old map only after verifying the migration.
+2. Replace all bracketed template fields with verified platform, role,
+   package/service, network, storage, and local-documentation facts. The local
+   documentation path in the completed skill should point to
+   `~/admin-docs/INDEX.md`.
+3. Keep only the shared-cluster or personal-device/server section that applies.
+4. Add the machine's safe operational boundaries, routine checks, and rollback
    procedures. For a shared cluster, explicitly distinguish substantial or
    intensive workloads that must use the site's approved scheduler or compute
    platform (for example, Slurm or Run:AI) from short lightweight operations
    that can use an existing user-owned allocation or workload. Verify the
    actual platform; prohibit intensive work on the shared login node and
    avoid nested job submissions for routine tasks.
-4. Remove the provisioning-template notice and change the front-matter
+5. Remove the provisioning-template notice and change the front-matter
    description to describe the completed local skill.
 
 Do not overwrite a completed local skill with the template during a normal
