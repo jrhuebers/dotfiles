@@ -88,7 +88,8 @@ The `compact-display-math` snippet and **Source-aware Math Spacing** work togeth
 In Reading view, a source blank line before a display requests paragraph space
 **above** it; one after requests paragraph space **below** it. The two sides are
 independent. Without a blank line, the current compact gap is **6px**.
-With one, the current paragraph gap is **2rem (32px at 16px body text)**.
+With one, the source-aware equation gap remains **2rem (32px at 16px body
+text)**. This is separate from the tighter 24px ordinary-prose paragraph rhythm.
 
 This avoids treating every display as a whole new paragraph. In callouts, an
 empty quoted line (`>`) also counts as a paragraph break. Fenced code,
@@ -142,8 +143,9 @@ lines within a callout. You can write an explicit title/number yourself; this
 CSS does **not** implement theorem counters or LaTeX cross-reference machinery.
 Callout bodies use an **8px entry gap** below the title and no trailing margin
 on their last block. The existing box padding supplies the bottom inset instead
-of stacking a full 32px paragraph margin on top of it. Interior paragraph spacing
-and the separate equation-spacing rules are unchanged; this applies to native
+of stacking a full paragraph margin on top of it. Interior paragraphs follow
+the ordinary prose rhythm; equations retain their separate source-aware rules.
+This applies to native
 callouts generally, not to ordinary prose outside the boxes. The body uses
 `display: flow-root` with visible overflow so it contains paragraph margins
 without becoming a nested scroll viewport; tiny glyph/line overflow must not
@@ -189,12 +191,22 @@ Pandoc export is not the same operation as Obsidian's native PDF export.
 ## Appearance: Minimal plus small, named layers
 
 Minimal supplies the baseline theme; snippets are independent adjustments.
-The current body rhythm is **1.5 line height**, **2rem paragraph separation**
-(32px at 16px), and **6px compact math/list lead-in gaps**. A new paragraph
+The current body rhythm is **1.5 line height**, **1.5rem ordinary rendered
+paragraph separation** (24px at the default size), and **6px compact math/list
+lead-in gaps**. Pre-heading separation is protected independently, including
+H4–H6 run-ins; structural `--p-spacing` and Source-mode blank lines remain 2rem,
+so tightening prose does not shrink H1 rules, other heading breaks or math gaps. A new paragraph
 after a list gets a moderate **1rem (16px) gap**. Its source blank line is required
 to end the list, not a request for an extra-large visual break; additional blank
-lines are not counted. Older snippet fallback values such as 4px do not describe
-the current combined setup.
+lines are not counted. If the list ends with a display equation, its trailing
+source-paragraph margin is suppressed at that boundary: the following paragraph
+owns the 16px gap, rather than stacking it with another 32px equation margin.
+Math followed by prose within the list item keeps its own spacing. Before an
+H2–H6 heading, a list instead supplies a **minimum 2rem (32px) break**; H4–H6
+run-ins and their body move together. H1 retains its special section geometry.
+The terminal equation margin is not stacked at these heading boundaries either.
+Older snippet
+fallback values such as 4px do not describe the current combined setup.
 
 All sixteen currently enabled snippets are mapped below. Source files live in
 [`preset/.obsidian/snippets/`](../obsidian/preset/.obsidian/snippets/).
@@ -214,7 +226,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
 | `compact-lists` | Compact lists/lead-ins and nested-item continuations; moderate 1rem gap for a paragraph after a list, including Reading-view wrappers. |
-| `comfortable-spacing` | Current 1.5 line height, 2rem paragraph gaps and 6px compact gaps. |
+| `comfortable-spacing` | 1.5 line height, 1.5rem ordinary prose gaps, 6px compact gaps; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 

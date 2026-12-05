@@ -5,15 +5,23 @@ body.theme-light,
 body.theme-dark {
   --line-height: 1.5;
   --line-height-normal: 1.5;
-  --prose-paragraph-gap: 2rem;
-  --p-spacing: var(--prose-paragraph-gap);
+  --prose-paragraph-gap: 1.5rem;
+  /* Preserve structural heading and source-aware equation gaps. */
+  --p-spacing: 2rem;
   --list-spacing: 0.1em;
   --compact-block-gap: 6px;
+}
+
+/* Ordinary rendered prose only; more-specific list, math-edge, callout and
+   heading-boundary rules keep their own spacing. */
+.markdown-rendered p {
+  margin-block: var(--prose-paragraph-gap);
 }
 
 /* Source/Live Preview represents paragraph breaks as empty editor lines.
    Exclude heading, code, math, quote/list and hidden widget source lines. */
 .markdown-source-view.mod-cm6 .cm-content > .cm-line:not([class*="HyperMD-"]):not(.hmd-inactive-line):has(> br:only-child) {
-  /* Raw Source deliberately resets --p-spacing; keep its blank lines visible. */
-  line-height: var(--prose-paragraph-gap);
+  /* Keep established Source-mode blank lines, including before headings.
+     Raw Source deliberately resets --p-spacing, so do not inherit it here. */
+  line-height: 2rem;
 }
