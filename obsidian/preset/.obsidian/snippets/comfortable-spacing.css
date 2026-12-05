@@ -1,0 +1,19 @@
+/* Slightly tighter prose lines, with clearer paragraph separation.
+   Font sizes, section rules, compact math/list gaps and note text unchanged.
+   Disable to restore Minimal's default paragraph/line rhythm. */
+body.theme-light,
+body.theme-dark {
+  --line-height: 1.5;
+  --line-height-normal: 1.5;
+  --prose-paragraph-gap: 2rem;
+  --p-spacing: var(--prose-paragraph-gap);
+  --list-spacing: 0.1em;
+  --compact-block-gap: 6px;
+}
+
+/* Source/Live Preview represents paragraph breaks as empty editor lines.
+   Exclude heading, code, math, quote/list and hidden widget source lines. */
+.markdown-source-view.mod-cm6 .cm-content > .cm-line:not([class*="HyperMD-"]):not(.hmd-inactive-line):has(> br:only-child) {
+  /* Raw Source deliberately resets --p-spacing; keep its blank lines visible. */
+  line-height: var(--prose-paragraph-gap);
+}

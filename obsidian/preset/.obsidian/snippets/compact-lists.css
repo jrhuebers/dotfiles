@@ -1,0 +1,25 @@
+/* Compact rendered list boundaries without removing Markdown separators.
+   Keep one source blank line after a list to end its final item. */
+.markdown-rendered :is(ul, ol) {
+  margin-block: var(--compact-block-gap, 4px);
+}
+.markdown-rendered :is(ul, ol) :is(ul, ol) {
+  margin-block: 0;
+}
+
+/* Direct siblings: embeds/callouts and non-sectioned Markdown rendering. */
+.markdown-rendered p:has(+ :is(ul, ol)) {
+  margin-block-end: var(--compact-block-gap, 4px);
+}
+.markdown-rendered :is(ul, ol) + p {
+  margin-block-start: var(--compact-block-gap, 4px);
+}
+
+/* Obsidian Reading view wraps successive blocks in .el-* containers.
+   Reduce adjacent paragraph margins too, so they do not mask the list margin. */
+.markdown-preview-view .el-p:has(+ :is(.el-ul, .el-ol)) > p {
+  margin-block-end: var(--compact-block-gap, 4px);
+}
+.markdown-preview-view :is(.el-ul, .el-ol) + .el-p > p {
+  margin-block-start: var(--compact-block-gap, 4px);
+}

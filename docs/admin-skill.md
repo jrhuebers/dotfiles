@@ -25,7 +25,8 @@ Then complete `~/.pi/agent/skills/admin/SKILL.md` **on that machine**:
    this index whenever those documents are added, renamed, or removed. If the
    machine has the older `~/admin-docs-map.md`, preserve its useful content in
    `~/admin-docs/INDEX.md`, repair any links affected by the move, update local
-   references, and remove the old map only after verifying the migration.
+   references, and replace the old map with a short compatibility pointer only
+   after verifying the migration.
 2. Replace all bracketed template fields with verified platform, role,
    package/service, network, storage, and local-documentation facts. The local
    documentation path in the completed skill should point to

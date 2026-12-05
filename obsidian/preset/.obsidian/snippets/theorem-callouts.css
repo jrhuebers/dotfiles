@@ -1,0 +1,24 @@
+/* Native research callouts: match the notes vault's muted green identity. */
+.callout:is([data-callout="theorem"], [data-callout="lemma"], [data-callout="proposition"], [data-callout="remark"]) {
+  --callout-color: 53, 128, 78;
+  --callout-icon: lucide-sigma;
+  --callout-border-width: 1px;
+}
+.theme-dark .callout:is([data-callout="theorem"], [data-callout="lemma"], [data-callout="proposition"], [data-callout="remark"]) {
+  --callout-color: 123, 200, 149;
+}
+.callout[data-callout="lemma"] { --callout-icon: lucide-book-open; }
+.callout[data-callout="proposition"] { --callout-icon: lucide-list-checks; }
+.callout[data-callout="remark"] { --callout-icon: lucide-message-square; }
+.callout[data-callout="proof"] {
+  --callout-color: 120, 130, 125;
+  --callout-icon: lucide-check;
+  --callout-border-width: 1px;
+  background-color: transparent;
+}
+.callout[data-callout="proof"] > .callout-content::after {
+  content: "∎";
+  display: block;
+  text-align: right;
+  color: var(--text-muted);
+}

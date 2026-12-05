@@ -1,0 +1,313 @@
+# Obsidian notes: how the setup fits together
+
+This guide explains the **notes** vault (`~/vaults/notes`), not every vault on
+this machine. The important idea is simple: your notes are ordinary Markdown;
+Obsidian renders them, and a small set of optional layers makes them comfortable
+to read. Most customization changes the presentation, not the stored text.
+
+The settings and source inspected for this guide describe Obsidian **1.14.5**,
+with bundled **MathJax 4.1.3**, and **Minimal 8.0.0**. Obsidian's version was
+checked in its application archive's `package.json`, and MathJax's version in
+`lib/mathjax/obsidian-mathjax.js`. These are compatibility observations, not a
+claim that the GUI was opened or visually verified during documentation work.
+
+## Start here: the everyday workflow
+
+1. Write in **Source mode** when you want predictable Markdown and TeX text.
+2. Switch to **Reading view** to see the finished page, equations and callouts.
+3. Use **Live Preview** only if you prefer rendered pieces while editing.
+4. Use dollar delimiters for math. Obsidian already understands them.
+5. Treat **Cmd+S as a text-conversion command**, not a necessary save action.
+
+| View | What it is for | What to expect here |
+| --- | --- | --- |
+| Source mode | Edit the actual Markdown | Delimiters, heading marks and callout syntax remain visible. |
+| Reading view | Read the rendered note | Justification, section rules, run-in headings and source-aware equation gaps. |
+| Live Preview | Edit with some rendered content | Math widgets and Markdown styling, but not every Reading-view layout rule. |
+
+The saved setting is **`livePreview: false`**. That selects Source rather than
+Live Preview as the editing style; it does not disable Reading view or say which
+pane is currently open. Use the note menu/command palette to change view, and
+Settings → Editor to choose the default editing mode. This guide does not change it.
+
+Other current basics: readable line length and line numbers are on, spellcheck
+is off, strict line breaks are off, and links update automatically when renamed.
+A blank line separates paragraphs; an ordinary single newline need not force a
+new rendered line. Obsidian's usual autosave continues to save edits. The saved native PDF-export
+preset is Letter/portrait, filename included, margin `0`, downscale 100%; that
+is distinct from a source LaTeX project's page size or Pandoc export.
+
+## Native math, shared notation, and the Fira font
+
+Inline math is `$x^2 + y^2$`. A display equation uses dollars on separate lines:
+
+```markdown
+The following is one display:
+$$
+\E[X] = \int x\,p(x)\dd x.
+$$
+```
+
+Dollar math is **native Obsidian/MathJax**, not a feature supplied by the local
+font plugin. Plain `$x^2$` should work even without the optional math helpers.
+MathJax is a TeX-like math renderer, not a full LaTeX installation: document
+classes, arbitrary packages and a complete paper preamble do not carry over.
+
+**Extended MathJax** (`obsidian-latex`) loads the vault-relative
+[`_math/preamble.sty`](../obsidian/preset/_math/preamble.sty) once at plugin load.
+It defines shared notation such as `\R`, `\E`, `\Prob`, `\dd`, `\L`, `\argmin`
+and named operators. You do not import it in every note. Its `\sfrac` deliberately
+uses `\frac` because MathJax does not load LaTeX's `xfrac` package.
+After editing this preamble, reload/reopen the vault and then reopen the note.
+The plugin setting is `_math/preamble.sty`; a wrong or missing path can make the
+plugin create an empty preamble instead of loading your intended definitions.
+
+**Local Fira Math** supplies the real Fira Math font **and matching MathJax
+layout metrics**. It is not a CSS-only font substitution or a command that turns
+all mathematics upright. Explicit alphabets such as `\mathbb`, `\mathcal` and
+`\mathfrak` keep their mathematical meanings; the note's TeX is unchanged.
+
+The bundled official font package is `@mathjax/mathjax-fira-font@4.1.3`.
+Local CHTML components, dynamic metric data and WOFF2 assets are loaded from the
+plugin's `font/` directory. No system-font install, npm install, second MathJax
+engine or runtime font download is needed. Metric blocks are preloaded because
+Obsidian performs synchronous math conversions. See the bundled
+[README](../obsidian/preset/.obsidian/plugins/local-fira-math/README.md) and
+[implementation](../obsidian/preset/.obsidian/plugins/local-fira-math/main.js).
+
+Compatibility matters: the plugin explicitly requires **MathJax 4.1.x with
+CHTML output**, and its manifest requires Obsidian 1.14.0 or later. It uses some
+MathJax internals, so re-test after application updates. On a failed compatibility
+check or load it shows a notice and preserves/restores the original renderer.
+Disabling it restores renderer references; already-rendered equations need a
+note/vault refresh. Ordinary dollar math should still render in the default font.
+
+### Equation spacing follows the source
+
+The `compact-display-math` snippet and **Source-aware Math Spacing** work together.
+In Reading view, a source blank line before a display requests paragraph space
+**above** it; one after requests paragraph space **below** it. The two sides are
+independent. Without a blank line, the current compact gap is **6px**.
+With one, the current paragraph gap is **2rem (32px at 16px body text)**.
+
+This avoids treating every display as a whole new paragraph. In callouts, an
+empty quoted line (`>`) also counts as a paragraph break. Fenced code,
+frontmatter and inline code are excluded by this spacing helper. It checks actual
+paragraph edges, including text nodes, so math in the middle of prose does not
+remove the paragraph's outer margins. It marks rendered elements only: no note
+writes or independent vault reads. Without reliable render coordinates, it
+leaves the compact CSS fallback rather than guessing. Live Preview already
+shows source blank lines and gets compact widget padding instead.
+
+### Cmd+S converts delimiters; it does not mean “save now”
+
+The local delimiter plugin provides **Convert LaTeX math delimiters to dollars
+(whole active note)** in the command palette, bound to **Cmd+S** on macOS
+(**Ctrl+S** on other platforms). Use it in Source mode or Live Preview.
+
+- Every unescaped `\(` / `\)` becomes `$`; `\[` / `\]` becomes `$$`.
+- It processes the **entire active note, not just a selection**.
+- **Literal examples inside inline code and fenced code are included.**
+- Existing dollars, surrounding whitespace, macros and line breaks stay as-is.
+- Escaped backslashes and TeX row-spacing syntax such as `\\[2pt]` are preserved.
+- It does not parse/pair delimiters, repair equations, trim whitespace or batch
+  convert the vault. Check the result yourself.
+- All replacements form **one native editor transaction**: Cmd+Z undoes them
+  together, with native cursor/multiple-selection mapping.
+
+The native `editor:save-file` hotkey is explicitly unbound to avoid a conflict.
+**Native autosave is unaffected**: this plugin has no custom file writes,
+timers or background conversion. A no-op conversion makes no edit. To remove
+this workflow, disable the plugin and remove its hotkey override; also remove
+the empty native-save override to restore Obsidian's default shortcut. See
+[hotkeys.json](../obsidian/preset/.obsidian/hotkeys.json) and the
+[delimiter README](../obsidian/preset/.obsidian/plugins/local-math-delimiters/README.md).
+
+## Callouts, headings and labels
+
+Callouts are ordinary Obsidian blockquotes, with custom styling for research:
+
+```markdown
+> [!theorem] Theorem 1 — A useful statement
+> Let $x \in \R$. Then the statement goes here.
+
+> [!proof] Proof
+> Give the argument here.
+```
+
+Use `theorem`, `lemma`, `proposition`, `remark` or `proof` as the callout type.
+The first four get muted green styling and different icons. Proofs have a
+neutral transparent style and a visual end-of-proof square. Keep `>` on blank
+lines within a callout. You can write an explicit title/number yourself; this
+CSS does **not** implement theorem counters or LaTeX cross-reference machinery.
+For durable references, use ordinary Obsidian heading links or block IDs rather
+than assuming a displayed heading number is a permanent label.
+
+**Heading Decorator** adds display-only numbering/labels around headings; it
+is not a tool for rewriting heading text. Its source supports ordered,
+independent, spliced and custom labels, separate view settings, and optional
+outline integrations. No `data.json` was present in the inspected installation,
+so the bundled defaults apply: decoration in Reading and Live Preview, not
+Source mode; outline integrations off. The enabled `heading-decorator-levels`
+CSS hides the plugin's H4–H6 labels, leaving H1–H3 numbered. It does not hide the
+headings or folding controls. This numbering is presentation, not `\label`/`\ref`.
+
+## Citations: three separate pieces
+
+**Better Pandoc Reference List** recognizes Pandoc-style citekeys, offers
+completion/tooltips, renders citations and provides a formatted reference list
+for the current note. A typical source citation is `[@example-key]`; that is a
+placeholder, not an assertion that such an entry exists in your bibliography.
+
+1. **The plugin** supplies the Obsidian UI and citation rendering.
+2. **Pandoc**, an external executable, performs bibliography processing.
+3. **The shared bibliography** supplies the records for the citekeys.
+
+Current configuration uses `/opt/homebrew/bin/pandoc`, the vault-relative
+`_bibliography/refs.bib`, IEEE CSL from the citation-style-language repository,
+`en-US`, a 400ms tooltip delay, completion enabled, and citation rendering in
+both editing and Reading modes. Zotero pulling is **off**. The bibliography's
+contents were not inspected for this guide and are not part of the starter.
+An empty starter cannot resolve your real citations until you supply it.
+
+The executable path is machine-specific: use the actual Pandoc path on the new
+machine, not blindly the Homebrew path above. A configured path is not proof
+that Pandoc runs. The CSL URL is remote, so style acquisition can be a separate
+network/cache failure even when the local bibliography and Pandoc are fine.
+This plugin is desktop-only. It is not needed for native dollar math, and
+Pandoc export is not the same operation as Obsidian's native PDF export.
+
+## Appearance: Minimal plus small, named layers
+
+Minimal supplies the baseline theme; snippets are independent adjustments.
+The current body rhythm is **1.5 line height**, **2rem paragraph separation**
+(32px at 16px), and **6px compact math/list boundaries**. Older snippet fallback
+values such as 4px do not describe the current combined setup.
+
+All sixteen currently enabled snippets are mapped below. Source files live in
+[`preset/.obsidian/snippets/`](../obsidian/preset/.obsidian/snippets/).
+
+| Enabled snippet | What it does |
+| --- | --- |
+| `file-border` | Thin right-hand border on the editor sizer. |
+| `no-tooltip-animation` | Removes tooltip animation/transitions. |
+| `no-cursor-blink` | Requests a steady caret. |
+| `readable-width` | Sets Minimal's readable text column to 750px. |
+| `justify-reading` | Justifies Reading-view paragraphs except list paragraphs; editing unchanged. |
+| `heading-spacing-reading` | Smaller below-heading gaps; Reading-only H4–H6 run-in treatment before prose. |
+| `green-notes` | Muted green accents/chrome in light and dark modes; retains light-mode white note background. |
+| `theorem-callouts` | Research callout colors/icons and a visual proof-ending square. |
+| `larger-headings` | H1/H2/H3 sizes 1.35/1.25/1.125em; H4–H6 body-sized. |
+| `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
+| `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
+| `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
+| `compact-lists` | Tight rendered list boundaries, including native Reading-view wrappers. |
+| `comfortable-spacing` | Current 1.5 line height, 2rem paragraph gaps and 6px compact gaps. |
+| `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
+| `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
+
+H1 separators are not extra note content or page boxes. The editor uses a
+**180px** pre-H1 gap at 16px body text, split around a full-pane 2px rule.
+Reading view matches this for the initial H1 and H1 after ordinary content;
+other H1 cases use a paragraph-spacing-based fallback. The closing rule sits
+**90px after the true document end**, not the last currently rendered section.
+Rails sit **90px outside either side of the text column**. These dimensions
+scale with body font size; they are not unconditional fixed pixels.
+H4–H6 run into following prose **only in Reading view**, not in Source/Live
+Preview, and only for the supported adjacent paragraph structure.
+`underlined-headings.css` exists in the live snippet directory but is **not enabled**.
+
+## Plugins, trust, and reloads
+
+| Plugin ID | Inspected version | Role |
+| --- | --- | --- |
+| `loupe` | 1.1.5 | Desktop viewer for non-Markdown files; not a magnifier. |
+| `heading-decorator` | 3.1.2 | Visual heading labels/numbering. |
+| `local-fira-math` | 1.0.0 | Offline Fira font and matching MathJax metrics. |
+| `obsidian-latex` | 0.5.0 | Extended MathJax shared preamble. |
+| `better-pandoc-reference-list` | 3.1.4 | Desktop citation UI using Pandoc and bibliography. |
+| `local-math-paragraph-spacing` | 0.1.1 | Source-aware rendered math gaps. |
+| `local-math-delimiters` | 0.1.0 | Explicit whole-active-note delimiter conversion. |
+
+Loupe registers extra extensions so files appear/open in its own view. The
+source previews HTML, CSV/TSV, JSON, spreadsheets, DOCX and code/config text.
+PowerPoint and some other registered formats instead offer **Open in default
+app**; the manifest's broad Office description does not mean every format has
+an in-app renderer. HTML uses a sandboxed iframe with scripts allowed and can
+inline local assets: preview trusted HTML only, not arbitrary active content.
+
+The saved community list contains all seven IDs; that is not proof that each
+plugin loaded successfully. Third-party minimums also matter: Heading Decorator
+requires Obsidian 1.13.0, Better Pandoc 1.8.7, and Minimal 1.9.0.
+After installation, review/trust plugins in Settings → Community plugins and
+enable deliberately. Reopen a note after presentation changes; reload/reopen
+the vault after preamble or plugin-code changes. Do not use automatic reloads
+against a working vault. Obsidian's runtime CLI is disabled here and not needed.
+
+## Moving to another machine: choose one path
+
+**A. Existing setup: synchronize it (preferred).** Follow
+[Obsidian vault sync](obsidian-sync.md), wait for Syncthing to finish, and open
+the existing local vault. This preserves notes, bibliography, assets and vault
+settings. Never overlay a reconstruction preset onto a real synced vault.
+The observed live core-plugin setting had `sync: true`; that capability flag
+alone does **not** mean Obsidian Sync is configured/active. The reconstruction
+starter sets it to `false`. No account configuration was inspected.
+Do not add Obsidian Sync as a second synchronization system.
+
+**B. Empty starter: reconstruct presentation only.** The repository snapshot
+is stored under [`obsidian/preset/`](../obsidian/preset/), with this bootstrap
+entry point:
+
+```sh
+# From the dotfiles checkout; the destination must be absent or completely EMPTY.
+python3 obsidian/bootstrap.py --vault /absolute/path/to/empty-starter
+# Supply this machine's executable path when needed:
+python3 obsidian/bootstrap.py --vault /absolute/path/to/another-empty-starter --pandoc /absolute/path/to/pandoc
+```
+
+See the [starter README](../obsidian/README.md) for a ready-to-copy scratch-vault
+command and the exact starter deviations. The starter passed integrity checks
+and disposable installation/refusal tests;
+that is not actual app GUI verification. Inspect `--help` before use. It must never be
+used to merge into, overwrite or “repair” an existing real vault. The starter
+contains approved configuration, snippets, preamble and the three vetted local
+plugins (including Fira assets/licenses), not research notes or bibliography
+entries. A configuration snapshot is not an instruction to force-enable plugins.
+
+Third-party plugin binaries and Minimal are **not vendored**. The
+[`obsidian/dependencies.json`](../obsidian/dependencies.json) records versions,
+hashes and upstream URLs alongside the saved configuration. Install these
+through Obsidian's GUI or reviewed release assets before activating the saved
+theme/plugin choices; Loupe may require manual installation. Review and enable
+explicitly. The starter's community activation list is deliberately empty. Version/hash locks document provenance and support
+future integration, **not a promise of exact-version automatic fetching**.
+If the GUI offers a different version, treat it as a compatibility change,
+not an exact reconstruction. Mobile support is limited by desktop-only plugins
+and the external Pandoc requirement even where local presentation layers work.
+
+For paper-to-note conversion, the separate portable CLI package is at
+[`obsidian/latex-to-obsidian/`](../obsidian/latex-to-obsidian/), with the agent
+[skill](../skills/latex-to-obsidian/SKILL.md) and
+[conversion guide](latex-to-obsidian.md). That is a separate conversion workflow,
+not something Cmd+S runs, and not required for normal Obsidian editing.
+
+## Troubleshoot one layer at a time
+
+| Symptom | Check this layer first |
+| --- | --- |
+| Even `$x^2$` fails | Native syntax/view and Obsidian's MathJax; try an approved scratch note without custom macros. |
+| Plain math works, `\E` fails | Extended MathJax enabled, correct preamble path, reload after changes. |
+| Math works but font is wrong | Local Fira notice/console, 4.1 CHTML compatibility, complete local assets; refresh rendered notes. |
+| Equation gaps look wrong | Source blank lines on each side, spacing helper enabled, both CSS snippets enabled; Reading vs Live Preview. |
+| Cmd+S does nothing | Active Markdown editor, delimiter plugin enabled, hotkey conflict; already-dollar math needs no conversion. |
+| Cmd+S changed code examples | Expected whole-note conversion; undo once with Cmd+Z. |
+| Citekeys stay unresolved | Plugin activation, Pandoc executable, bibliography path/key, then CSL/network; diagnose separately. |
+| Layout/rails/headings differ | Minimal installed/selected, readable width on, enabled snippet list, pane width and view mode. |
+| Numbering is absent in Source | Expected Heading Decorator default; its H4–H6 labels are intentionally hidden everywhere by CSS. |
+| A plugin cannot enable | Installed files, manifest minimum version, Restricted Mode/trust and console error; do not enable unrelated plugins. |
+
+For rollback, disable the one relevant snippet/plugin first and reopen the
+note; preserve notes and other settings. Do not restore an old entire community
+list over newer choices. Removing the starter integration never requires
+removing a real vault, its `.obsidian` directory, or Syncthing metadata.

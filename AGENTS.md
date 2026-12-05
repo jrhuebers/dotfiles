@@ -31,7 +31,9 @@ documentation belongs in `~/admin-docs/`, not in this repository.
 - [`docs/cloc.md`](docs/cloc.md) — Required cloc source-code line counter installation on every machine.
 - [`docs/open-in-cursor.md`](docs/open-in-cursor.md) — macOS Finder service for opening files and folders in Cursor.
 - [`docs/open-in-vscode.md`](docs/open-in-vscode.md) — Native macOS Finder Quick Action for opening folders in VS Code, including menu-visibility troubleshooting.
-- [`docs/obsidian-sync.md`](docs/obsidian-sync.md) — Syncthing-based Obsidian vault setup for personal workstations.
+- [`docs/obsidian.md`](docs/obsidian.md) — Research-note system explained: plugins, math/font/citations, appearance, safe portable starter and troubleshooting.
+- [`docs/obsidian-sync.md`](docs/obsidian-sync.md) — Syncthing-based migration of existing personal, work and research-notes vaults.
+- [`docs/latex-to-obsidian.md`](docs/latex-to-obsidian.md) — Portable human-plan-driven LaTeX conversion CLI, supported syntax, renderer setup, validation and no-overwrite safeguards.
 - [`docs/newfile.md`](docs/newfile.md) — Optional macOS Finder file-creation extension, Homebrew installation, activation, and removal.
 - [`docs/pi-simple-web-tools.md`](docs/pi-simple-web-tools.md) — Pi web-search/fetch extension setup with Exa authentication.
 - [`docs/linux-keyboard-layout.md`](docs/linux-keyboard-layout.md) — User-level Linux GNOME/Wayland XKB layout for German characters on a British keyboard.

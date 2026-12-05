@@ -13,9 +13,11 @@ Apple Silicon MacBook Pro, to the existing setup.
 - The hub's Syncthing folder is `/home/ubuntu/vaults/`.
 - On a workstation, use `~/vaults/` as the local Syncthing destination unless
   the user explicitly chooses another path.
-- The current vaults are `personal` and `work`, so open these folders in
-  Obsidian:
-  `~/vaults/personal` and `~/vaults/work`.
+- The current layout includes `personal`, `work`, and the research-notes vault
+  `notes`: open the existing `~/vaults/personal`, `~/vaults/work`, or
+  `~/vaults/notes` directory as appropriate. Confirm the desired directory
+  actually transferred before opening it. For the notes vault's plugins, math,
+  citations and appearance, see [obsidian.md](obsidian.md).
 - Keep `.obsidian` directories: they contain vault configuration that is part
   of the working setup.
 - `.stfolder` is Syncthing metadata. Never remove it manually.
@@ -126,7 +128,8 @@ Syncthing version.
 
 If Syncthing reports a folder ID or path conflict, stop rather than accepting
 an automatic rename or deleting a folder. There must be one shared folder
-containing both `personal` and `work`.
+containing the existing vault directories; do not create an extra share or
+invent a new folder ID just because the `notes` subdirectory was added.
 
 ## Configure Obsidian
 
@@ -135,6 +138,12 @@ do not create new vaults over them:
 
 - `~/vaults/personal`
 - `~/vaults/work`
+- `~/vaults/notes` — research notes, after confirming its transfer completed.
+
+A real migrated notes vault already carries `.obsidian`, custom plugins, local
+font assets, `_math/preamble.sty`, bibliography and research content. Do not run
+the empty-vault reconstruction bootstrap over it. Verify its machine-local
+Pandoc path and plugin/app compatibility using [obsidian.md](obsidian.md).
 
 Keep Obsidian's normal file-based vault mode. Do not enable Obsidian Sync,
 third-party sync plugins, iCloud storage for these folders, or an additional
@@ -149,11 +158,11 @@ Run the following on the Mac:
 ```sh
 brew services list | grep syncthing
 find "$HOME/vaults" -maxdepth 2 -name .stfolder -print
-find "$HOME/vaults" -maxdepth 2 -type d \( -name personal -o -name work \) -print
+find "$HOME/vaults" -maxdepth 2 -type d \( -name personal -o -name work -o -name notes \) -print
 ```
 
 Then verify in the Syncthing GUI that the shared folder is **Up to Date** and
-that the hub device is connected. Verify in Obsidian that both existing vaults
+that the hub device is connected. Verify in Obsidian that the intended existing vaults
 open and that their `.obsidian` settings are present.
 
 For an end-to-end test, only with the user's approval, create a uniquely named
