@@ -144,7 +144,10 @@ Callout bodies use an **8px entry gap** below the title and no trailing margin
 on their last block. The existing box padding supplies the bottom inset instead
 of stacking a full 32px paragraph margin on top of it. Interior paragraph spacing
 and the separate equation-spacing rules are unchanged; this applies to native
-callouts generally, not to ordinary prose outside the boxes.
+callouts generally, not to ordinary prose outside the boxes. The body uses
+`display: flow-root` with visible overflow so it contains paragraph margins
+without becoming a nested scroll viewport; tiny glyph/line overflow must not
+make the whole box scroll.
 
 For durable references, use ordinary Obsidian heading links or block IDs rather
 than assuming a displayed heading number is a permanent label.

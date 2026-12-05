@@ -1,4 +1,10 @@
 /* Native research callouts: match the notes vault's muted green identity. */
+/* Let the body grow naturally, not act as a nested scroll container.
+   flow-root retains margin containment without overflow:auto. */
+.callout > .callout-content {
+  display: flow-root;
+  overflow: visible;
+}
 /* Keep ordinary paragraph rhythm inside callouts, not at the body edges.
    The box's existing padding supplies the bottom inset. */
 .callout > .callout-content > :first-child {
