@@ -193,7 +193,7 @@ Pandoc export is not the same operation as Obsidian's native PDF export.
 Minimal supplies the baseline theme; snippets are independent adjustments.
 The current body rhythm is **1.5 line height**, **1.5rem ordinary rendered
 paragraph separation** (24px at the default size), and **6px compact math/list
-lead-in gaps**. Pre-heading separation is protected independently, including
+interior gaps**. Prose-to-list and list-to-prose transitions use **1rem (16px)**. Pre-heading separation is protected independently, including
 H4–H6 run-ins; structural `--p-spacing` and Source-mode blank lines remain 2rem,
 so tightening prose does not shrink H1 rules, other heading breaks or math gaps. A new paragraph
 after a list gets a moderate **1rem (16px) gap**. Its source blank line is required
@@ -225,7 +225,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
-| `compact-lists` | Compact lists/lead-ins and nested-item continuations; moderate 1rem gap for a paragraph after a list, including Reading-view wrappers. |
+| `compact-lists` | Compact list interiors; moderate 1rem gaps between prose and lists in either direction, including Reading-view wrappers; larger heading breaks preserved. |
 | `comfortable-spacing` | 1.5 line height, 1.5rem ordinary prose gaps, 6px compact gaps; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
