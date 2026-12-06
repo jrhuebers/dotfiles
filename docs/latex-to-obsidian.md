@@ -25,9 +25,9 @@ There is no force, refresh, cleanup or restore-old-counts mode.
 
 ## Run it without an installer
 
-The portable copy is **0.1.4**, derived from the workstation's 0.1.3 converter.
-It adds executable/archive/browser path overrides and removes assumptions about
-particular research-note filenames. Checking out dotfiles does **not** replace
+The portable copy is **0.1.5**, derived from the original 0.1.3 converter.
+It includes executable/archive/browser path overrides, filename-independent
+rendering, and bounded source-proven local math-alphabet/symbol expansions. Checking out dotfiles does **not** replace
 an existing locally installed version or its launcher.
 
 Requirements:
@@ -101,8 +101,11 @@ See the package README for exact schemas. Current bounded features include:
 - Hash-pinned `covered_units` for a unit manually reviewed as already represented
   in a current existing note. This is not semantic-equivalence inference; changes
   to the existing note require review, not restoration.
-- Source-proven single-letter math-alphabet aliases when needed to preserve the
-  source meaning without globally replacing an accent command.
+- Source-proven single-letter math-alphabet aliases to the letter's exact
+  `\mathbb` or `\mathcal` body, preserving local meaning without replacing shared
+  commands or accents. A separate symbol alias permits only source-declared
+  `\setminus` → `\smallsetminus`. Both require exact declaration proof and
+  explicit occurrence counts; neither is a general replacement hook.
 - Optional native anchors for top-level labeled displays, with necessary block
   separation recorded. Ambiguous unsupported labels still fail.
 
@@ -154,7 +157,7 @@ against old fixture counts. Existing-note edits after that check require rerende
 python3 -m unittest discover -s ~/dotfiles/obsidian/latex-to-obsidian/tests -v
 ```
 
-The portable initial release passed **64 disposable/fault-injection tests**.
+The current portable release passed **71 disposable/fault-injection tests**.
 Machine-local corpus plans and live research harnesses are deliberately absent.
 New fixtures should use synthetic text and temporary vaults. No old count or
 snapshot is authorization to rewrite the current research vault.

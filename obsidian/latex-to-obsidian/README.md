@@ -1,6 +1,6 @@
 # latex-to-obsidian — plan-driven research-note conversion
 
-Portable dotfiles snapshot **0.1.4**, derived from the workstation's 0.1.3 converter. No existing local installation is replaced by checking out this repository. This snapshot adds renderer path overrides and removes assumptions about particular research-note filenames. See `../../docs/latex-to-obsidian.md` for deployment/platform setup.
+Portable dotfiles snapshot **0.1.5**, derived from the workstation's 0.1.3 converter. No existing local installation is replaced by checking out this repository. This snapshot retains renderer path overrides and filename-independent conversion from 0.1.4, and adds bounded source-proven local mathcal and setminus expansions. See the dotfiles guide `docs/latex-to-obsidian.md` for deployment/platform setup.
 
 A local, conservative CLI. **You and the assistant decide the note boundaries and filenames.** The program does not propose splits, approve plans, update existing notes, or execute TeX.
 
@@ -105,21 +105,39 @@ Every source unit must still occur exactly once across new-note assignments and 
 
 `equation_anchors: true` is an optional, bounded adaptation for labeled top-level displays. One source label per display becomes its own native block-ID line outside the math, with the block separation needed by native links. Consecutive labeled equations can therefore retain distinct targets rather than ambiguously labeling their entire shared paragraph. Formula bytes, surrounding word order and existing meaningful paragraph boundaries are retained; required extra native display boundaries are recorded. Lists/callouts and ambiguous multi-label displays still require separate review. Default behavior is unchanged.
 
-## Source-declared alphabet aliases (0.1.2)
+## Source-declared local math aliases (0.1.2; extended in 0.1.5)
 
-When a source deliberately uses an accent command such as `\\H` for a mathematical alphabet, do not redefine that accent globally. A narrowly typed, explicit plan exception can expand it **inside protected source math only**:
+Do not redefine a source-local alphabet or symbol globally when it conflicts with existing vault notation or built-ins. These two optional, separately typed plan fields expand only explicitly approved aliases **inside protected source math**, including math in headings and companion Markdown:
 
 ```json
-"math_alphabet_aliases": [{"name": "H", "body": "\\\\mathbb{H}", "count": 2}]
+"math_alphabet_aliases": [
+  {"name": "H", "body": "\\mathbb{H}", "count": 2},
+  {"name": "U", "body": "\\mathcal{U}", "count": 3},
+  {"name": "Q", "body": "\\mathcal{Q}", "count": 4},
+  {"name": "O", "body": "\\mathcal{O}", "count": 1}
+],
+"math_symbol_aliases": [
+  {"name": "setminus", "body": "\\smallsetminus", "count": 2}
+]
 ```
 
-This requires exactly one matching source declaration, such as `\\renewcommand{\\H}{\\mathbb{H}}`, outside comments/code/math in the pinned `.tex` dependencies. Only a single ASCII letter mapped to its own exact `\\mathbb{letter}` body is supported; parameters, arbitrary macro bodies and inferred definitions are not. The total active math occurrences must match `count`. Escaped row breaks and math comments are excluded. Original bytes, each affected math ID and each explicit expansion are retained in the report. No source file or shared accent definition is changed. This is not a generic search/replace hook or a TeX interpreter; review conditional definitions yourself.
+Exact bounded schemas (the example counts are illustrative, not defaults):
+
+- Each field is a list (default `[]`). Each item has **exactly** `name`, `body`, and `count`; duplicate names within a field are rejected.
+- `math_alphabet_aliases`: `name` is one ASCII letter `[A-Za-z]`. `body` is exactly `\mathbb{LETTER}` or `\mathcal{LETTER}`, where `LETTER` equals `name`, case-sensitively. No other alphabet, different letter, unbraced variant, trailing space, parameters or extra tokens are accepted.
+- `math_symbol_aliases`: the **only** accepted name/body pair is `"name": "setminus", "body": "\\smallsetminus"`. No other symbol, macro, arguments or body grammar is supported.
+- `count` is a required positive JSON integer (not a boolean, string or float). The total active occurrences across converted protected math must equal it exactly; unused aliases, missing occurrences and extra occurrences fail conversion.
+- Each item must match exactly one active source declaration in the pinned `.tex` dependencies: an unstarred `\newcommand`, `\renewcommand` or `\providecommand` with a braced command name and a direct braced, parameter-free body, e.g. `\renewcommand{\Q}{\mathcal{Q}}` or `\renewcommand{\setminus}{\smallsetminus}`. The existing declaration-body comparison ignores outer whitespace only. Absent, mismatching or duplicate declarations are refused, not inferred. Commented, escaped, code and math-contained declaration text is excluded from proof. This is not a TeX interpreter; review conditional definitions and unsupported declaration syntax yourself.
+
+Both fields may be used together. Replacement uses the same guarded occurrence machinery: ASCII command-name prefixes (e.g. `\QOther` or `\setminusOther`), escaped commands/row breaks and TeX math comments are not expanded or counted. Prose and fenced/inline code are untouched; an unsupported prose command is still rejected rather than expanded. Ordinary companion Markdown percent signs retain their existing Markdown semantics.
+
+Source snapshots and each math record's `original` bytes are unchanged. Each affected math ID has an explicit adaptation record with `unit`, `math_id`, `source_macro`, `body`, and per-math `count`: existing `source_math_alphabet_expansion` for alphabets, new `source_math_symbol_expansion` for the symbol. No source or shared preamble is rewritten by either field. In particular, expanding source-local `\Q`/`\O` in formulas preserves a vault's existing `\Q = \mathbb{Q}` and built-in `\O`; do not add or replace their global definitions. Other declarations such as a `Train` operator are not accepted through these fields. This is not a generic search/replace hook.
 
 Version 0.1.2 also excludes protected code/math from block-ID and wikilink detection, and strips genuine block IDs without swallowing adjacent equations. Powers such as `^d` are not mistaken for duplicate IDs.
 
 ## Faithful content, bounded support
 
-- Raw math is protected **before** Pandoc, including math in headings/titles. Macros are not expanded by Pandoc; original single-/multiline layouts and paragraph breaks are retained. Only necessary delimiter/environment adaptations and explicitly declared, source-proven alphabet aliases (above) are made (`\(...\)` → `$...$`, `\[...\]` → `$$...$$`, align/gather → aligned/gathered). Inline delimiter-edge whitespace is trimmed for Markdown compatibility.
+- Raw math is protected **before** Pandoc, including math in headings/titles. Macros are not expanded by Pandoc; original single-/multiline layouts and paragraph breaks are retained. Only necessary delimiter/environment adaptations and explicitly declared, source-proven alphabet/symbol aliases (above) are made (`\(...\)` → `$...$`, `\[...\]` → `$$...$$`, align/gather → aligned/gathered). Inline delimiter-edge whitespace is trimmed for Markdown compatibility.
 - Native lists and real item paragraphs are checked item-by-item. Tight sibling items stay tight; required Markdown list terminators are retained.
 - Theorem, lemma, proposition, proof, corollary, conjecture, definition, remark, example and claim environments become native callouts. Optional titles are retained. Source labels are placed outside callouts. Labels with characters Obsidian cannot use get a deterministic sanitized/hash-suffixed block ID; the original-to-anchor map remains in the report. There are no guessed numerical references.
 - Cross-references become meaningful file-qualified block links. `reference_titles` can supply better aliases for particular labels. Label aliases on root headings can attach to distinct opening blocks after title removal; ambiguous multi-label body blocks are flagged rather than silently assigned to unrelated equations.

@@ -213,6 +213,96 @@ $$ y \\[2pt] z $$'''
         p=self.source('\\section{A}\n$$ \\H + 1 % \\H in comment\n\\\\H $$',r'\renewcommand{\H}{\mathbb{H}}')
         root=self.stage(self.plan(p,math_alphabet_aliases=[{'name':'H','body':r'\mathbb{H}','count':1}]))
         text=(root/'notes/Topic.md').read_text();self.assertIn(r'% \H in comment',text);self.assertIn(r'\\H $$',text)
+    def test_mathcal_and_symbol_aliases_together_preserve_shared_and_sources(self):
+        macros='\n'.join([r'\DeclareMathOperator{\Train}{Train}',r'\newcommand{\U}{\mathcal{U}}',r'\renewcommand{\Q}{\mathcal{Q}}',r'\renewcommand{\O}{\mathcal{O}}',r'\renewcommand{\setminus}{\smallsetminus}'])
+        (self.project/'macros.tex').write_text(macros)
+        shared=self.vault/'_math/preamble.sty';shared.write_text(shared.read_text()+r'\def\Q{\mathbb{Q}}'+'\n');before=shared.read_bytes()
+        p=self.source(r'\section{A} $\U \setminus \Q$ and $\O$.',r'\input{macros}')
+        original=(self.project/'main.tex').read_bytes()
+        root=self.stage(self.plan(p,math_alphabet_aliases=[{'name':n,'body':'\\mathcal{'+n+'}','count':1}for n in 'UQO'],math_symbol_aliases=[{'name':'setminus','body':r'\smallsetminus','count':1}]))
+        text=(root/'notes/Topic.md').read_text();self.assertIn(r'$\mathcal{U} \smallsetminus \mathcal{Q}$',text);self.assertIn(r'$\mathcal{O}$',text)
+        r=read_json(root/'report.json');self.assertEqual(r['tool_version'],'0.1.5')
+        expansions=[a for a in r['adaptations']if a['type'].startswith('source_math_')]
+        self.assertEqual(len(expansions),4);symbol=[a for a in expansions if a['type']=='source_math_symbol_expansion']
+        self.assertEqual(symbol,[{'type':'source_math_symbol_expansion','unit':p.units[0]['id'],'math_id':0,'source_macro':r'\setminus','body':r'\smallsetminus','count':1}])
+        self.assertEqual(r['math'][0]['original'],r'$\U \setminus \Q$')
+        self.assertFalse(r['shared']['_math/preamble.sty']['changed'])
+        self.assertEqual((root/'candidate/_math/preamble.sty').read_bytes(),before);self.assertEqual(shared.read_bytes(),before)
+        self.assertEqual((root/'source/macros.tex').read_text(),macros);self.assertEqual((root/'source/main.tex').read_bytes(),original)
+        self.assertEqual((self.project/'main.tex').read_bytes(),original);self.assertEqual((self.project/'macros.tex').read_text(),macros)
+
+    def test_math_alphabet_alias_accepts_exact_own_ascii_letter_bodies(self):
+        from latex_to_obsidian.engine import Engine
+        for name in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz':
+            for alphabet in ('mathbb','mathcal'):
+                with self.subTest(name=name,alphabet=alphabet):
+                    body='\\'+alphabet+'{'+name+'}'
+                    p=self.source(r'\section{A} Text.','\\newcommand{\\'+name+'}{'+body+'}')
+                    e=Engine(p,{'notes':[],'math_alphabet_aliases':[{'name':name,'body':body,'count':1}]})
+                    e.protect('$\\'+name+'$','test')
+                    self.assertEqual(e.maths[0]['raw'],'$'+body+'$');self.assertEqual(e.alias_counts,[1])
+                    self.assertEqual(e.adaptations[-1]['type'],'source_math_alphabet_expansion')
+
+    def test_math_alias_exact_bounded_schemas(self):
+        from latex_to_obsidian.engine import Engine
+        p=self.source(r'\section{A} Text.')
+        cases={
+            'math_alphabet_aliases':[
+                {'name':n,'body':b,'count':1}for n,b in [('QQ',r'\mathcal{QQ}'),('é',r'\mathcal{é}'),('Q',r'\mathcal{U}'),('Q',r'\mathbf{Q}'),('Q',r'\mathcal Q'),('Q',r'\mathcal{Q} '),('setminus',r'\smallsetminus'),('Q',None)]],
+            'math_symbol_aliases':[
+                {'name':n,'body':b,'count':1}for n,b in [('minus',r'\smallsetminus'),('setminus',r'\setminus'),('setminus',r'\smallsetminus{}'),('setminus',r'\smallsetminus '),('setminus',r'\foo'),('Q',r'\mathcal{Q}'),('setminus',None)]]}
+        for field,invalid in cases.items():
+            base={'name':'Q','body':r'\mathcal{Q}','count':1}if field=='math_alphabet_aliases'else{'name':'setminus','body':r'\smallsetminus','count':1}
+            invalid += [dict(base,count=c)for c in (None,True,False,0,-1,1.0,'1')]
+            invalid += [dict(base,args=0),{k:v for k,v in base.items()if k!='count'},None,'Q']
+            for alias in invalid:
+                with self.subTest(field=field,alias=alias):
+                    with self.assertRaises(ConversionError)as error:Engine(p,{'notes':[],field:[alias]})
+                    self.assertNotIn('source declaration',str(error.exception))
+            for value in (None,{},'Q'):
+                with self.subTest(field=field,value=value),self.assertRaises(ConversionError):Engine(p,{'notes':[],field:value})
+
+    def test_math_alias_source_proof_absence_mismatch_duplicates_and_exclusions(self):
+        from latex_to_obsidian.engine import Engine
+        for field,name,body in [('math_alphabet_aliases','Q',r'\mathcal{Q}'),('math_symbol_aliases','setminus',r'\smallsetminus')]:
+            declaration='\\renewcommand{\\'+name+'}{'+body+'}'
+            invalid=['','% '+declaration,'\\'+declaration,'$'+declaration+'$',r'\verb|'+declaration+'|', '\\begin{verbatim}\n'+declaration+'\n\\end{verbatim}',declaration.replace(body,r'\other'),declaration+'\n'+declaration,declaration+'\n'+declaration.replace(body,r'\other')]
+            for preamble in invalid:
+                with self.subTest(field=field,preamble=preamble):
+                    p=self.source(r'\section{A} Text.',preamble)
+                    with self.assertRaisesRegex(ConversionError,'exactly one active source declaration'):Engine(p,{'notes':[],field:[{'name':name,'body':body,'count':1}]})
+            # Excluded declarations must not become duplicate active definitions.
+            p=self.source(r'\section{A} Text.',declaration+'\n% '+declaration+'\n\\'+declaration+'\n$'+declaration+'$\n\\verb|'+declaration+'|')
+            Engine(p,{'notes':[],field:[{'name':name,'body':body,'count':1}]})
+            with self.assertRaisesRegex(ConversionError,'Duplicate math'):Engine(p,{'notes':[],field:[{'name':name,'body':body,'count':1}]*2})
+
+    def test_math_alias_occurrence_count_guards(self):
+        for field,name,body in [('math_alphabet_aliases','Q',r'\mathcal{Q}'),('math_symbol_aliases','setminus',r'\smallsetminus')]:
+            for text,count in [('No math.',1),('$\\'+name+'$',2),('$\\'+name+' + \\'+name+'$',1)]:
+                with self.subTest(field=field,text=text,count=count):
+                    p=self.source(r'\section{A} '+text,'\\newcommand{\\'+name+'}{'+body+'}')
+                    with self.assertRaisesRegex(ConversionError,'occurrence count changed'):self.stage(self.plan(p,**{field:[{'name':name,'body':body,'count':count}]}))
+
+    def test_math_alias_boundaries_and_nonmath_untouched(self):
+        from latex_to_obsidian.engine import Engine
+        for field,name,body in [('math_alphabet_aliases','Q',r'\mathcal{Q}'),('math_symbol_aliases','setminus',r'\smallsetminus')]:
+            command='\\'+name;p=self.source(r'\section{A} Text.','\\providecommand{'+command+'}{'+body+'}')
+            for markdown in (False,True):
+                with self.subTest(field=field,markdown=markdown):
+                    e=Engine(p,{'notes':[],field:[{'name':name,'body':body,'count':3}]})
+                    code=('`$'+command+'$`\n```text\n$'+command+'$\n```\n')if markdown else('\\verb|$'+command+'$|\n\\begin{verbatim}\n$'+command+'$\n\\end{verbatim}\n')
+                    outside='Prose '+command+'.\n'+code
+                    raw='$$ '+command+' + '+command+'Other + \\'+command+' + \\\\'+command+' % '+command+' comment\n'+command+' $$'
+                    protected=e.protect(outside+raw,'test',markdown=markdown)
+                    self.assertEqual(protected,outside+'LTOBMATH0TOKEN');self.assertEqual(e.alias_counts,[3])
+                    expanded=e.maths[0]['raw'];self.assertIn(command+'Other',expanded);self.assertIn('\\'+command,expanded);self.assertIn('% '+command+' comment',expanded)
+                    self.assertIn('\\\\'+body,expanded);self.assertEqual(e.maths[0]['original'],raw)
+                    self.assertEqual(e.adaptations[-1]['count'],3)
+
+    def test_source_math_aliases_are_never_inferred(self):
+        p=self.source(r'\section{A} $\Q \setminus \O$.',r'\renewcommand{\Q}{\mathcal{Q}}\renewcommand{\O}{\mathcal{O}}\renewcommand{\setminus}{\smallsetminus}')
+        root=self.stage(self.plan(p));self.assertIn(r'$\Q \setminus \O$',(root/'notes/Topic.md').read_text())
+        self.assertFalse(any(a['type'].startswith('source_math_')for a in read_json(root/'report.json')['adaptations']))
     def test_centered_table_is_native_not_an_html_block(self):
         p=self.source(r'\section{A}\begin{center}\begin{tabular}{ll}Header & Value\\\hline A & $x$\end{tabular}\end{center}')
         root=self.stage(self.plan(p));text=(root/'notes/Topic.md').read_text()

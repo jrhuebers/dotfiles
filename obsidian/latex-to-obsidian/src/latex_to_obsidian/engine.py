@@ -27,19 +27,35 @@ class Engine:
         self.diagnostics=[]
         self.layout_counts=[0 for _ in plan.get('layout_omit',[])]
         self.alphabet_aliases=plan.get('math_alphabet_aliases',[])
-        self.alias_counts=[0 for _ in self.alphabet_aliases]
+        self.symbol_aliases=plan.get('math_symbol_aliases',[])
+        self.math_aliases=[]
         self.equation_anchors={}
-        require(len({a['name']for a in self.alphabet_aliases})==len(self.alphabet_aliases),'Duplicate math alphabet alias')
-        for alias in self.alphabet_aliases:
-            name,body=alias['name'],alias['body']
-            require(re.fullmatch(r'[A-Za-z]',name)and body=='\\mathbb{'+name+'}'and type(alias.get('count'))is int and alias['count']>0,'Alphabet aliases require a single letter, its exact mathbb body and an explicit positive occurrence count')
-            definitions=[]
-            pattern=r'\\(?:newcommand|renewcommand|providecommand)\s*\{\\'+re.escape(name)+r'\}\s*\{'
-            for rel in project.files:
-                if not rel.endswith('.tex'):continue
-                source=(project.root/rel).read_text();visible=mask(source)
-                for m in re.finditer(pattern,visible):definitions.append(group(source,m.end()-1)[0].strip())
-            require(definitions==[body],'Alphabet alias must match exactly one active source declaration; never guess or redefine a shared accent: '+name)
+        for aliases,kind in ((self.alphabet_aliases,'alphabet'),(self.symbol_aliases,'symbol')):
+            require(isinstance(aliases,list),'Math '+kind+' aliases must be a list')
+            for alias in aliases:
+                require(isinstance(alias,dict)and set(alias)=={'name','body','count'},'Math '+kind+' aliases require exactly name, body and count')
+                name,body=alias['name'],alias['body']
+                require(type(alias['count'])is int and alias['count']>0,'Math '+kind+' aliases require an explicit positive occurrence count')
+                if kind=='alphabet':
+                    require(isinstance(name,str)and re.fullmatch(r'[A-Za-z]',name)and body in ('\\mathbb{'+name+'}','\\mathcal{'+name+'}'),'Alphabet aliases require a single ASCII letter and its exact own-letter mathbb or mathcal body')
+                else:
+                    require(name=='setminus'and body==r'\smallsetminus','Symbol aliases support only setminus with its exact smallsetminus body')
+            require(len({a['name']for a in aliases})==len(aliases),'Duplicate math '+kind+' alias')
+            for alias in aliases:
+                self.prove_math_alias(alias,kind)
+                self.math_aliases.append((alias,'source_math_'+kind+'_expansion'))
+        self.alias_counts=[0 for _ in self.math_aliases]
+
+    def prove_math_alias(self,alias,kind):
+        name,body=alias['name'],alias['body']
+        definitions=[]
+        pattern=r'\\(?:newcommand|renewcommand|providecommand)\s*\{\\'+re.escape(name)+r'\}\s*\{'
+        for rel in self.project.files:
+            if not rel.endswith('.tex'):continue
+            source=(self.project.root/rel).read_text();visible=mask(source)
+            for m in re.finditer(pattern,visible):
+                if not escaped(source,m.start()):definitions.append(group(source,m.end()-1)[0].strip())
+        require(definitions==[body],'Math '+kind+' alias must match exactly one active source declaration; never guess or redefine shared notation: '+name)
 
     def protect(self,text,unit,markdown=False):
         from .markdown import math_spans
@@ -61,7 +77,7 @@ class Engine:
             elif raw.startswith('\\['):raw='$$'+raw[2:-2]+'$$'
             elif raw.startswith('\\('):raw='$'+raw[2:-2].strip()+'$'
             if not s.display:raw='$'+raw[1:-1].strip()+'$'
-            for j,alias in enumerate(self.alphabet_aliases):
+            for j,(alias,adaptation_type) in enumerate(self.math_aliases):
                 comments=[]
                 for pct in re.finditer('%',raw):
                     if not escaped(raw,pct.start()):
@@ -69,7 +85,7 @@ class Engine:
                 matches=[m for m in re.finditer(r'\\'+re.escape(alias['name'])+r'(?![A-Za-z])',raw)if not escaped(raw,m.start())and not any(a<=m.start()<b for a,b in comments)]
                 self.alias_counts[j]+=len(matches)
                 for m in reversed(matches):raw=raw[:m.start()]+alias['body']+raw[m.end():]
-                if matches:self.adaptations.append({'type':'source_math_alphabet_expansion','unit':unit,'math_id':len(self.maths),'source_macro':'\\'+alias['name'],'body':alias['body'],'count':len(matches)})
+                if matches:self.adaptations.append({'type':adaptation_type,'unit':unit,'math_id':len(self.maths),'source_macro':'\\'+alias['name'],'body':alias['body'],'count':len(matches)})
             mid=len(self.maths)
             self.maths.append({'id':mid,'unit':unit,'display':s.display,'original':s.text,'raw':raw,'content':raw[2:-2]if s.display else raw[1:-1],'labels':labs,'before':re.search(r'\s*$',text[:s.start]).group().count('\n'),'after':re.match(r'\s*',text[s.end:]).group().count('\n')})
             boundary=' 'if re.search(r'\\[A-Za-z]+$',text[:s.start])else''
@@ -404,7 +420,7 @@ class Engine:
         used_images={a['source']for a in self.adaptations if a['type']=='local_asset_link'}
         require(used_images=={a['source']for a in self.plan.get('assets',[])},'Only copy assets actually referenced by converted source')
         require(all(count==spec['count']for count,spec in zip(self.layout_counts,self.plan.get('layout_omit',[]))),'Explicit layout omission count changed')
-        require(all(c==a['count']for c,a in zip(self.alias_counts,self.alphabet_aliases)),'Math alphabet alias occurrence count changed')
+        require(all(c==a['count']for c,(a,_) in zip(self.alias_counts,self.math_aliases)),'Math alias occurrence count changed')
         require(set(self.assigned)==set(self.labels),'Unplaced source labels')
         coverage=sorted(i for ids in self.note_ids.values()for i in ids)
         require(coverage==list(range(len(self.maths))),'Missing or duplicate source mathematics across note plan')

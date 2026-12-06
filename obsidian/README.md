@@ -18,7 +18,7 @@ account data, Syncthing database/configuration, or private project plans.
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
 | `tests/` | Disposable starter/no-clobber tests, never real-vault tests. |
-| `latex-to-obsidian/` | Portable converter 0.1.4, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
+| `latex-to-obsidian/` | Portable converter 0.1.5, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `../skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
 ## Migration: choose ONE route
@@ -96,7 +96,7 @@ python3 -m unittest discover -s obsidian/tests -v
 python3 -m unittest discover -s obsidian/latex-to-obsidian/tests -v
 ```
 
-The initial portable snapshot passed 23 starter tests and 64 converter tests.
+The current portable snapshot passed 23 starter tests and 71 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

@@ -7,7 +7,7 @@ from .engine import Engine
 from .markdown import metadata_mask,strip_block_ids
 from .pandoc import run,walk,signature,READER
 
-VERSION='0.1.4'
+VERSION='0.1.5'
 SHARED=['_math/preamble.sty','_bibliography/refs.bib']
 
 def under(path,root):
@@ -17,7 +17,7 @@ def under(path,root):
 def load_plan(path,vault=None):
     p=read_json(path);require(p.get('schema')==1,'Unsupported plan schema');require(p.get('approved')is True,'A human-approved plan (approved:true) is required')
     require(p.get('notes'),'Plan has no notes; decide the organization first')
-    known={'schema','approved','project','main','source_hashes','vault','notes','repairs','math_definitions','bibliography_merge_keys','environments','reference_titles','link_rewrites','color_commands','paragraph_level','layout_omit','math_alphabet_aliases','covered_units','assets','equation_anchors'}
+    known={'schema','approved','project','main','source_hashes','vault','notes','repairs','math_definitions','bibliography_merge_keys','environments','reference_titles','link_rewrites','color_commands','paragraph_level','layout_omit','math_alphabet_aliases','math_symbol_aliases','covered_units','assets','equation_anchors'}
     require(not(set(p)-known),'Unknown plan fields: '+', '.join(sorted(set(p)-known)))
     require(type(p.get('paragraph_level',4))is int and 1<=p.get('paragraph_level',4)<=5,'paragraph_level must be an integer from 1 to 5')
     require(type(p.get('equation_anchors',False))is bool,'equation_anchors must be boolean')
