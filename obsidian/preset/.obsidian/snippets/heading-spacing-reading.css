@@ -36,10 +36,12 @@
   margin-block-end: 2rem;
 }
 
-/* Run-in H4–H6 before prose, Reading view only. A floated heading lets the
-   paragraph wrap naturally while keeping Minimal's existing centred column.
+/* Run-in H4–H6 before prose, Reading view only. An equation-led paragraph
+   is not prose: use the helper's genuine text-aware edge marker, not :first-child
+   (which ignores preceding text nodes). A floated heading lets prose wrap
+   naturally while keeping Minimal's existing centred column.
    No DOM moves, wider text boxes, source edits, or editor line-height tricks. */
-.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p) {
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p:not([data-math-edge-start])) {
   float: left;
   clear: both;
   width: auto;
@@ -48,12 +50,12 @@
   margin-inline-end: 0.5em !important;
   margin-block: 0;
 }
-.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p) > :is(h4, h5, h6) {
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6):has(+ .el-p > p:not([data-math-edge-start])) > :is(h4, h5, h6) {
   margin: 0;
   padding: 0;
   font-size: var(--font-text-size, 16px);
   line-height: var(--line-height-normal, 1.6);
 }
-.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6) + .el-p > p {
+.markdown-preview-view .markdown-preview-section > :is(.el-h4, .el-h5, .el-h6) + .el-p > p:not([data-math-edge-start]) {
   margin-block-start: 0;
 }

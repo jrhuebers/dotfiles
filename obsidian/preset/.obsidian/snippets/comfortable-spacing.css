@@ -18,6 +18,38 @@ body.theme-dark {
   margin-block: var(--prose-paragraph-gap);
 }
 
+/* Reading tables: the outer native section owns the gap, never both the
+   wrapper and its inner table. Plain rendered tables use the same rhythm. */
+.markdown-preview-view table,
+.markdown-preview-view .el-table {
+  margin-block: 1rem;
+}
+.markdown-preview-view .el-table table {
+  margin-block: 0;
+}
+.markdown-preview-view p:not([data-math-edge-end]):has(+ table),
+.markdown-preview-view .el-p:has(+ .el-table) > p:not([data-math-edge-end]) {
+  margin-block-end: 1rem;
+}
+.markdown-preview-view table + p:not([data-math-edge-start]),
+.markdown-preview-view .el-table + .el-p > p:not([data-math-edge-start]) {
+  margin-block-start: 1rem;
+}
+/* Keep heading breaks stronger than table/prose transitions. In particular,
+   a floated run-in and its prose must start together below the table. */
+.markdown-preview-view table:has(+ :is(h1, h2, h3, h4, h5, h6)),
+.markdown-preview-view .el-table:has(+ :is(.el-h2, .el-h3, .el-h4, .el-h5, .el-h6)) {
+  margin-block-end: 2rem;
+}
+/* H1 keeps its previous inner table margin, including inside a scrolling
+   wrapper where that margin cannot collapse. Do not move it to the section. */
+.markdown-preview-view .el-table:has(+ .el-h1) {
+  margin-block-end: 0;
+}
+.markdown-preview-view .el-table:has(+ .el-h1) table {
+  margin-block-end: 2rem;
+}
+
 /* Source/Live Preview represents paragraph breaks as empty editor lines.
    Exclude heading, code, math, quote/list and hidden widget source lines. */
 .markdown-source-view.mod-cm6 .cm-content > .cm-line:not([class*="HyperMD-"]):not(.hmd-inactive-line):has(> br:only-child) {

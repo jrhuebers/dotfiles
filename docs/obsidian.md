@@ -205,6 +205,13 @@ Math followed by prose within the list item keeps its own spacing. Before an
 H2–H6 heading, a list instead supplies a **minimum 2rem (32px) break**; H4–H6
 run-ins and their body move together. H1 retains its special section geometry.
 The terminal equation margin is not stacked at these heading boundaries either.
+Reading-view tables use **1rem (16px)** prose lead-in/lead-out gaps and a
+**2rem (32px) minimum break before H2–H6**, including run-in headings. The native
+outer table section owns the margin; its inner table does not add a second gap.
+H1 retains its previous table-side margin and separate section-rule geometry.
+H4–H6 run in only before prose: if the next paragraph starts with a display
+(as marked by the text-aware math helper), the heading stays above the equation.
+A paragraph with genuine prose before a display still supports the run-in.
 Older snippet
 fallback values such as 4px do not describe the current combined setup.
 
@@ -226,7 +233,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
 | `compact-lists` | Compact list interiors; moderate 1rem gaps between prose and lists in either direction, including Reading-view wrappers; larger heading breaks preserved. |
-| `comfortable-spacing` | 1.5 line height, 1.5rem ordinary prose gaps, 6px compact gaps; structural/math spacing and Source blank lines remain 2rem. |
+| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; Reading table/prose gaps 1rem, pre-heading table margin 2rem; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
