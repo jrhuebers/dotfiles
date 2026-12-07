@@ -1,6 +1,6 @@
 /* Slightly tighter prose lines, with clearer paragraph separation.
    Body/heading sizes, section rules, compact gaps and note text unchanged.
-   Rendered tables use body-sized type and are horizontally centred.
+   Rendered tables use body-sized type and remain left-aligned.
    Disable to restore Minimal's default paragraph/line rhythm. */
 body.theme-light,
 body.theme-dark {
@@ -22,14 +22,13 @@ body.theme-dark {
 /* Body-sized table cells/headers, without centring their text or changing
    Markdown column alignment. Scope widgets too, but never raw Source text. */
 .markdown-preview-view {
-  --table-margin: auto;
-  /* Reading tables have no editing drag handle to reserve space for. */
-  --table-drag-padding: 0px;
+  --table-margin: 0;
+  /* Keep Minimal's native column padding for flush-left table content. */
 }
 .markdown-rendered table,
 .markdown-source-view.mod-cm6 .cm-table-widget table {
   font-size: inherit;
-  margin-inline: auto;
+  margin-inline: 0;
 }
 .markdown-rendered :is(th, td),
 .markdown-source-view.mod-cm6 .cm-table-widget :is(th, td) {
@@ -37,7 +36,7 @@ body.theme-dark {
 }
 .markdown-preview-view .el-table > .table-wrapper,
 .markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
-  margin-inline: auto;
+  margin-inline: 0;
   max-width: 100%;
 }
 

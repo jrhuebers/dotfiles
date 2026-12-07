@@ -219,10 +219,10 @@ Reading-view tables use **1rem (16px)** prose lead-in/lead-out gaps and a
 outer table section owns the margin; its inner table does not add a second gap.
 H1 retains its previous table-side margin and separate section-rule geometry.
 Rendered tables inherit the main text's font size (headers remain bold) and are
-horizontally centred within the text column, including native Live Preview
+left-aligned in their existing text container, including native Live Preview
 widgets. Cell alignment from Markdown is unchanged; oversized tables retain
-horizontal scrolling. Reading view does not reserve an invisible editing-handle
-padding offset when centring the table.
+horizontal scrolling. Minimal's native column padding is retained so tables
+line up with the prose; editing drag handles are unchanged.
 H4–H6 run in only before prose: if the next paragraph starts with a display
 (as marked by the text-aware math helper), the heading stays above the equation.
 A paragraph with genuine prose before a display still supports the run-in.
@@ -255,7 +255,7 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
 | `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
-| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized centred tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
+| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized left-aligned tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 
