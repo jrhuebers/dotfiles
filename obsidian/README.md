@@ -17,7 +17,7 @@ account data, Syncthing database/configuration, or private project plans.
 | `dependencies.json` | Observed app/MathJax/theme/plugin versions, desired activation order, upstream repositories, installed-file SHA-256s and deliberate starter differences. Third-party plugin/theme binaries are **not** vendored. |
 | `snapshot.json` | SHA-256 for every preset file. A consistency check, not a signed upstream authenticity guarantee. |
 | `bootstrap.py` | Standard-library Python tool: verifies the preset, then copies into an absent or **completely empty** destination. No merge, overwrite, download, activation or reload. |
-| `tests/` | Disposable starter/no-clobber tests, never real-vault tests. |
+| `tests/` | Disposable starter/no-clobber tests and synthetic plugin refresh lifecycle/cache tests, never real-vault tests. |
 | `latex-to-obsidian/` | Portable converter 0.1.5, including its bounded plan format, renderer and synthetic tests; no machine-local plans or research corpus. |
 | `../skills/latex-to-obsidian/SKILL.md` | Optional assistant workflow for faithful, human-planned conversion. |
 
@@ -94,6 +94,7 @@ locale resolution. No claim of fully offline citation rendering is made.
 python3 obsidian/bootstrap.py --check
 python3 -m unittest discover -s obsidian/tests -v
 python3 -m unittest discover -s obsidian/latex-to-obsidian/tests -v
+node obsidian/tests/test_math_spacing_refresh.cjs
 ```
 
 The current portable snapshot passed 23 starter tests and 71 converter tests.

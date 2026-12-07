@@ -1,6 +1,7 @@
 "use strict";
 // Local, offline helper. Source blank lines control each display's two margins.
-// No note writes, filesystem reads, network, timers, or renderer replacement.
+// No note writes, filesystem reads, network, or renderer replacement.
+// Invalidate reused Reading sections after edits, with one cancellable debounce.
 const { Plugin } = require("obsidian");
 
 function blankLine(line) {
@@ -93,8 +94,27 @@ function markEdges(element, nodes) {
 class MathParagraphSpacing extends Plugin {
   onload() {
     this.sources = new Map();
+    this.dirtyPreviews = new WeakSet();
+    this.refreshTimer = null;
+    this.stopped = false;
     this.registerMarkdownPostProcessor((element, context) => this.decorate(element, context), -100);
+    // A blank-line-only edit can keep the same rendered HTML. Obsidian then
+    // reuses the section without rerunning postprocessors, leaving old markers.
+    this.registerEvent(this.app.workspace.on("editor-change", (_editor, info) => {
+      this.invalidate(info?.file?.path);
+    }));
+    this.registerEvent(this.app.vault.on("modify", file => this.invalidate(file?.path)));
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.scheduleRefresh()));
+    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.scheduleRefresh()));
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      this.dirtyPreviews.add(leaf.view);
+    }
+    this.scheduleRefresh();
     this.register(() => {
+      this.stopped = true;
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
+      this.dirtyPreviews = new WeakSet();
       this.sources.clear();
       const document = this.app.workspace.containerEl.ownerDocument;
       document.querySelectorAll(`[data-source-math-spacing], ${edgeSelector}`).forEach(node => {
@@ -104,6 +124,32 @@ class MathParagraphSpacing extends Plugin {
         delete node.dataset.mathGapAfter;
       });
     });
+  }
+  invalidate(path) {
+    if (this.stopped || typeof path !== "string" || !/\.md$/i.test(path)) return;
+    this.sources.delete(path);
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      if (leaf.view.file?.path === path) this.dirtyPreviews.add(leaf.view);
+    }
+    this.scheduleRefresh();
+  }
+  scheduleRefresh() {
+    if (this.stopped) return;
+    clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => this.refreshPreviews(), 150);
+  }
+  refreshPreviews() {
+    this.refreshTimer = null;
+    if (this.stopped) return;
+    for (const leaf of this.app.workspace.getLeavesOfType("markdown")) {
+      const view = leaf.view;
+      if (!this.dirtyPreviews.has(view) || view.getMode?.() !== "preview" ||
+          typeof view.previewMode?.rerender !== "function") continue;
+      // Do not render a hidden preview against its old source. Leave editing
+      // leaves dirty until layout/active-leaf events show their Reading view.
+      this.dirtyPreviews.delete(view);
+      view.previewMode.rerender(true);
+    }
   }
   decorate(element, context) {
     const nodes = [...element.querySelectorAll(".math-block")];
