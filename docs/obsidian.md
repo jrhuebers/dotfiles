@@ -201,7 +201,8 @@ Pandoc export is not the same operation as Obsidian's native PDF export.
 Minimal supplies the baseline theme; snippets are independent adjustments.
 The current body rhythm is **1.5 line height**, **1.5rem ordinary rendered
 paragraph separation** (24px at the default size), and **6px compact math/list
-interior gaps**. Prose-to-list and list-to-prose transitions use **1rem (16px)**. Pre-heading separation is protected independently, including
+interior gaps**. Prose-to-list lead-ins use the compact **6px** gap;
+list-to-prose transitions remain **1rem (16px)**. Pre-heading separation is protected independently, including
 H4–H6 run-ins; structural `--p-spacing` and Source-mode blank lines remain 2rem,
 so tightening prose does not shrink H1 rules, other heading breaks or math gaps. A new paragraph
 after a list gets a moderate **1rem (16px) gap**. Its source blank line is required
@@ -217,11 +218,24 @@ Reading-view tables use **1rem (16px)** prose lead-in/lead-out gaps and a
 **2rem (32px) minimum break before H2–H6**, including run-in headings. The native
 outer table section owns the margin; its inner table does not add a second gap.
 H1 retains its previous table-side margin and separate section-rule geometry.
+Rendered tables inherit the main text's font size (headers remain bold) and are
+horizontally centred within the text column, including native Live Preview
+widgets. Cell alignment from Markdown is unchanged; oversized tables retain
+horizontal scrolling. Reading view does not reserve an invisible editing-handle
+padding offset when centring the table.
 H4–H6 run in only before prose: if the next paragraph starts with a display
 (as marked by the text-aware math helper), the heading stays above the equation.
 A paragraph with genuine prose before a display still supports the run-in.
 Older snippet
 fallback values such as 4px do not describe the current combined setup.
+
+Definitions, corollaries, claims, conjectures, examples, assumptions, axioms,
+observations, notation, facts, results, properties, exercises and problems share
+the theorem/lemma/proposition/remark green statement style. Solutions,
+demonstrations and proof-sketch/proofsketch callouts share the neutral transparent
+proof style and closing square. Generic notes, tips, warnings and questions keep
+their native treatment. This is CSS for explicit callout types, not title-based
+inference or note rewriting.
 
 All sixteen currently enabled snippets are mapped below. Source files live in
 [`preset/.obsidian/snippets/`](../obsidian/preset/.obsidian/snippets/).
@@ -240,8 +254,8 @@ All sixteen currently enabled snippets are mapped below. Source files live in
 | `bold-headings` | Weight 700 for all six heading levels, editor and Reading. |
 | `compact-display-math` | Compact equations plus the spacing helper's independent source-aware gaps. |
 | `heading-decorator-levels` | Hides only Heading Decorator's H4–H6 labels. |
-| `compact-lists` | Compact list interiors; moderate 1rem gaps between prose and lists in either direction, including Reading-view wrappers; larger heading breaks preserved. |
-| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; Reading table/prose gaps 1rem, pre-heading table margin 2rem; structural/math spacing and Source blank lines remain 2rem. |
+| `compact-lists` | Compact interiors and 6px prose lead-ins; 1rem list-to-prose gaps, including Reading-view wrappers; larger heading breaks preserved. |
+| `comfortable-spacing` | 1.5 line height, 1.5rem prose gaps, 6px compact gaps; body-sized centred tables with 1rem prose gaps / 2rem heading margin in Reading; structural/math spacing and Source blank lines remain 2rem. |
 | `h1-sections-title` | H1 section rules/gaps, closing rule, and a separate small-caps filename title. |
 | `column-rails` | Paint-only continuous rails outside the readable column; hidden when too narrow. |
 

@@ -1,5 +1,5 @@
 /* Compact list interiors without removing Markdown separators.
-   Paragraphs BEFORE/AFTER a list get a moderate 1rem gap (16px by default).
+   Prose BEFORE a list uses the compact gap (6px here); AFTER remains 1rem.
    Keep one source blank line after a list to end its final item. */
 .markdown-rendered :is(ul, ol) {
   margin-block: var(--compact-block-gap, 4px);
@@ -10,7 +10,7 @@
 
 /* Direct siblings: embeds/callouts and non-sectioned Markdown rendering. */
 .markdown-rendered p:has(+ :is(ul, ol)) {
-  margin-block-end: 1rem;
+  margin-block-end: var(--compact-block-gap, 4px);
 }
 
 .markdown-rendered :is(ul, ol) + p {
@@ -19,7 +19,7 @@
 
 /* Obsidian Reading view wraps successive blocks in .el-* containers. */
 .markdown-preview-view .el-p:has(+ :is(.el-ul, .el-ol)) > p {
-  margin-block-end: 1rem;
+  margin-block-end: var(--compact-block-gap, 4px);
 }
 .markdown-preview-view :is(.el-ul, .el-ol) + .el-p > p {
   margin-block-start: 1rem;

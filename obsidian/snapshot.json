@@ -120,9 +120,9 @@
     ".obsidian/plugins/obsidian-latex/data.json": "053eadd3732b77061dd23daf3702277eb64a32337335743c4349bcd6839b9197",
     ".obsidian/snippets/bold-headings.css": "879c7d10df8704ef3f31bd8cfc9e2d8997ce0ebb1fbe4b1230d4cdbd82aa29b6",
     ".obsidian/snippets/column-rails.css": "aca47029ef9c39f25a461aea3430ad674d4d8e69b6bbebe8eb58903568f334d6",
-    ".obsidian/snippets/comfortable-spacing.css": "17a888bbbd62005d3d2daf74003f2244813764f759182996dc04f6cdc44ed2e8",
+    ".obsidian/snippets/comfortable-spacing.css": "77558b9ce9732ee8fcd37b5877d10049d7743ab9d5b2aad7999eb42c7173e4a9",
     ".obsidian/snippets/compact-display-math.css": "00a2bdc4568d8643e237b4a11e3a0b064178e673fdfc079cbcc4dfa4c5d8e12e",
-    ".obsidian/snippets/compact-lists.css": "4cdb58d9b918dc393486f29f59dfab2e5ddb267b7dccd97fe6702c582dd4de87",
+    ".obsidian/snippets/compact-lists.css": "3346eac02004f88bb6ef1b42e7641d8512017ee1a7b83bd71e84399a3cc1057f",
     ".obsidian/snippets/file-border.css": "d793615e9774ae6e027914042a58b57f8d2562bd71ed7a46b5addef1d208f6b2",
     ".obsidian/snippets/green-notes.css": "59593585e901eeadfecde535d6176c660b0652810c3406f680451160db810947",
     ".obsidian/snippets/h1-sections-title.css": "ce435cbabaf127254678296b15218c9efda081a8576dfc92add408c51b20dd65",
@@ -133,7 +133,7 @@
     ".obsidian/snippets/no-cursor-blink.css": "49db3fc03c20bafae5ccde374c6d87a4ea15710eceaebfda3ef32c6aa2643284",
     ".obsidian/snippets/no-tooltip-animation.css": "e818923580f6f0d01751867307dfd23ab12edb73527f62142cdbc7673e0f8270",
     ".obsidian/snippets/readable-width.css": "2f2812b2c4cd20f130aa10bd1938633d537fbbf939005b99b5b0970a19756efe",
-    ".obsidian/snippets/theorem-callouts.css": "9bbab7e8dc1bbc8975f344ff1688df379813e4d28c4d91197c9b6b0f651e076b",
+    ".obsidian/snippets/theorem-callouts.css": "2ede9bd41886d45105c758d5cb4cbc58272d580272a57effa5f495693398c8a4",
     "_bibliography/refs.bib": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "_math/preamble.sty": "0e30fa2619de3d38394ddb6a4025e3c9f4bf410933ab5a6f40993fa14c53f5d8"
   }

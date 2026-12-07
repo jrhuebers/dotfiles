@@ -1,5 +1,6 @@
 /* Slightly tighter prose lines, with clearer paragraph separation.
-   Font sizes, section rules, compact math/list gaps and note text unchanged.
+   Body/heading sizes, section rules, compact gaps and note text unchanged.
+   Rendered tables use body-sized type and are horizontally centred.
    Disable to restore Minimal's default paragraph/line rhythm. */
 body.theme-light,
 body.theme-dark {
@@ -16,6 +17,28 @@ body.theme-dark {
    heading-boundary rules keep their own spacing. */
 .markdown-rendered p {
   margin-block: var(--prose-paragraph-gap);
+}
+
+/* Body-sized table cells/headers, without centring their text or changing
+   Markdown column alignment. Scope widgets too, but never raw Source text. */
+.markdown-preview-view {
+  --table-margin: auto;
+  /* Reading tables have no editing drag handle to reserve space for. */
+  --table-drag-padding: 0px;
+}
+.markdown-rendered table,
+.markdown-source-view.mod-cm6 .cm-table-widget table {
+  font-size: inherit;
+  margin-inline: auto;
+}
+.markdown-rendered :is(th, td),
+.markdown-source-view.mod-cm6 .cm-table-widget :is(th, td) {
+  font-size: inherit;
+}
+.markdown-preview-view .el-table > .table-wrapper,
+.markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
+  margin-inline: auto;
+  max-width: 100%;
 }
 
 /* Reading tables: the outer native section owns the gap, never both the
