@@ -1,5 +1,10 @@
 # Obsidian vault sync
 
+The portable research-note setup and code have moved to
+[jrhuebers/gobsidian](https://github.com/jrhuebers/gobsidian). This guide retains
+the established workstation/hub synchronization procedure; it is not the setup
+implementation. See [obsidian.md](obsidian.md) for the migration pointer.
+
 The vaults are ordinary files and directories. Obsidian is only the editor;
 it is not the synchronization mechanism. The supported setup is **Syncthing**
 with the always-on Oracle host as the hub and a complete local copy on each
