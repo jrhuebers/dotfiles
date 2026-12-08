@@ -27,7 +27,8 @@
     "npm:pi-simple-web-tools@0.1.0",
     "npm:@signalridge/pi-goal",
     "npm:@ogulcancelik/pi-codex-compaction",
-    "git:github.com/jrhuebers/pi-codex-subagents"
+    "git:github.com/jrhuebers/pi-codex-subagents",
+    "npm:pi-better-render"
   ],
   "hideThinkingBlock": false
 }

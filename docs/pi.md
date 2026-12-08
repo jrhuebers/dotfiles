@@ -15,9 +15,10 @@ The cluster profile includes `git:github.com/jrhuebers/pi-slurm`, which is not i
 profiles. Both profiles preserve the four-line mouse-wheel scroll setting. The goal package provides the
 session-scoped `/goal` command and `goal_complete`, `goal_blocked`, and
 `goal_wait` tools for autonomous, verifiable
-completion. Other Pi settings and packages are currently identical, including
-`npm:pi-simple-web-tools@0.1.0`. The web-tools credential is user-local and
-secret-bearing; follow
+completion. Apart from cluster-only `pi-slurm` and personal-only
+`npm:pi-better-render`, both profiles share the same packages, including
+`npm:pi-simple-web-tools@0.1.0`.
+The web-tools credential is user-local and secret-bearing; follow
 [`pi-simple-web-tools.md`](pi-simple-web-tools.md) rather than tracking it here.
 See [`device-profiles.md`](device-profiles.md) for the complete cluster/personal
 split across this repository.
@@ -135,3 +136,32 @@ pi remove npm:pi-btw
 ```
 
 After installation, verify it with `pi list` and restart Pi so the extension loads. The `pi-goal` package is included in both settings profiles; use `/goal` to start or manage a session-scoped autonomous goal. The `pi-codex-compaction` package is included in both profiles and uses OpenAI Codex native remote compaction when an applicable Codex model is active; no additional configuration is required. The `pi-codex-subagents` package is included in both profiles; configure its model routing with [`pi-codex-subagents.md`](pi-codex-subagents.md). The extension's `/btw` thread can use the configured Pi model and coding tools; review third-party package source before updating it.
+
+## Personal profile: pi-better-render
+
+The personal Pi settings include `npm:pi-better-render`, which renders
+Markdown, code, tables, and math in the TUI. It is intentionally omitted from
+the cluster profile. The renderer does not draw horizontal rules between data
+rows by default. This repository's guarded patch helper adds those separators
+to the installed package's `src/core/render/table.ts`:
+
+```sh
+pi update --extensions
+python3 ~/dotfiles/pi/apply-better-render-row-rules.py --dry-run
+python3 ~/dotfiles/pi/apply-better-render-row-rules.py
+```
+
+The helper is idempotent, refuses unrecognized upstream source, and backs up
+the original file under `~/.pi/agent/backups/pi-better-render-row-rules-*/`.
+Run the helper again after updating or reinstalling `pi-better-render`, since
+npm package updates replace the local patch. Its tests are runnable with:
+
+```sh
+python3 ~/dotfiles/pi/test_apply_better_render_row_rules.py
+```
+
+After installation or patching, start a new Pi session or use `/reload`. To
+undo only the patch, restore the backup file over
+`~/.pi/agent/npm/node_modules/pi-better-render/src/core/render/table.ts`; to
+remove the extension, use `pi remove npm:pi-better-render` and remove it from
+the personal settings profile if it should not be installed again.
