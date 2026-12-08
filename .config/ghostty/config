@@ -1,6 +1,7 @@
 # Light appearance independent of macOS dark mode.
-theme = TokyoNight Day
+theme = GitHub Light Default
 window-theme = light
+font-size = 12
 
 # Steady cursor by default (applications can override via terminal escapes).
 cursor-style-blink = false

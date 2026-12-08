@@ -8,7 +8,8 @@ by local policy. Retain an existing installation rather than reinstalling.
 ## Configuration
 
 The tracked source is `.config/ghostty/config`. It selects the light
-`TokyoNight Day` theme, light window decorations, and a non-blinking cursor.
+`GitHub Light Default` theme, 12-point font size, light window decorations,
+and a non-blinking cursor.
 
 Deploy as a symlink after backing up any pre-existing configuration:
 
@@ -32,15 +33,16 @@ application too if its cursor continues to blink.
 
 ## Verification
 
-Ghostty 1.3.1 on Apple Silicon macOS accepted and loaded all three settings:
+Ghostty 1.3.1 on Apple Silicon macOS accepted and loaded all four settings:
 
 ```sh
 /Applications/Ghostty.app/Contents/MacOS/ghostty +validate-config
 /Applications/Ghostty.app/Contents/MacOS/ghostty +show-config
 ```
 
-Verify the effective `theme`, `window-theme`, and `cursor-style-blink` values,
-then check the visual appearance in a new terminal window.
+Verify the effective `theme`, `font-size`, `window-theme`, and
+`cursor-style-blink` values, then check the visual appearance in a new terminal
+window.
 
 ## Removal
 
