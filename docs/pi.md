@@ -142,26 +142,50 @@ After installation, verify it with `pi list` and restart Pi so the extension loa
 The personal Pi settings include `npm:pi-better-render`, which renders
 Markdown, code, tables, and math in the TUI. It is intentionally omitted from
 the cluster profile. The renderer does not draw horizontal rules between data
-rows by default. This repository's guarded patch helper adds those separators
-to the installed package's `src/core/render/table.ts`:
+rows by default. This repository's guarded patch helpers (tested with 0.6.0)
+add those separators to `src/core/render/table.ts` and fix a display-math
+lexer bug in `src/core/render/lexer.ts`:
 
 ```sh
 pi update --extensions
 python3 ~/dotfiles/pi/apply-better-render-row-rules.py --dry-run
 python3 ~/dotfiles/pi/apply-better-render-row-rules.py
+python3 ~/dotfiles/pi/apply-better-render-math-headings.py --dry-run
+python3 ~/dotfiles/pi/apply-better-render-math-headings.py
 ```
 
-The helper is idempotent, refuses unrecognized upstream source, and backs up
-the original file under `~/.pi/agent/backups/pi-better-render-row-rules-*/`.
-Run the helper again after updating or reinstalling `pi-better-render`, since
-npm package updates replace the local patch. Its tests are runnable with:
+The helpers are idempotent, refuse unrecognized upstream source, and back up
+the original files under `~/.pi/agent/backups/pi-better-render-{row-rules,math-headings}-*/`.
+Run them again after updating or reinstalling `pi-better-render`, since npm
+package updates replace local patches. Neither patch changes stored messages
+or model context.
+
+The math bug occurs when prose is immediately followed by display math with
+an `=` or `-` line inside it. Marked can swallow the prose and math opener as a
+setext heading *before* its paragraph-clipping logic reaches the math block.
+The guard rejects only setext-heading candidates containing a block-math
+opener, leaving genuine headings, code fences, and thematic breaks intact.
+Adding a blank line before display math is a source-level workaround, but the
+patch fixes rendering without changing the original message.
+
+Tests:
 
 ```sh
 python3 ~/dotfiles/pi/test_apply_better_render_row_rules.py
+python3 ~/dotfiles/pi/test_apply_better_render_math_headings.py
+node ~/dotfiles/pi/test_better_render_math_headings.mjs
 ```
 
+The last command runs against the actual installed renderer and Pi's bundled
+Marked/TUI, including character-by-character streaming, nested list/quote
+math, genuine headings, code fences, and tables. It makes no AI requests. It
+auto-detects the standalone Pi install; for npm-based Pi installs, pass the
+renderer root and Pi's `node_modules` directory as positional arguments.
+It checks that complete formulas reach the math renderer, not visual terminal
+image output.
+
 After installation or patching, start a new Pi session or use `/reload`. To
-undo only the patch, restore the backup file over
-`~/.pi/agent/npm/node_modules/pi-better-render/src/core/render/table.ts`; to
-remove the extension, use `pi remove npm:pi-better-render` and remove it from
+undo a patch, restore its backed-up `table.ts` or `lexer.ts` over the matching
+file under `~/.pi/agent/npm/node_modules/pi-better-render/src/core/render/`.
+To remove the extension, use `pi remove npm:pi-better-render` and remove it from
 the personal settings profile if it should not be installed again.
