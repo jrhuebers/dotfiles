@@ -1,7 +1,7 @@
 {
   "pathToPandoc": "pandoc",
   "pathToBibliography": "_bibliography/refs.bib",
-  "cslStyleURL": "https://raw.githubusercontent.com/citation-style-language/styles/master/ieee.csl",
+  "cslStyleURL": "https://raw.githubusercontent.com/jrhuebers/dotfiles/main/obsidian/preset/_bibliography/compact-alphabetic.csl",
   "cslLang": "en-US",
   "tooltipDelay": 400,
   "showCitekeyTooltips": true,

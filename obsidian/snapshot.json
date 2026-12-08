@@ -8,7 +8,7 @@
     ".obsidian/community-plugins.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
     ".obsidian/core-plugins.json": "c6e674ba2a037e2621a4fa5c294f13b72ed56ad84dba3766b89124648806e2cd",
     ".obsidian/hotkeys.json": "35fe4a56264f72909a328ebfdb93c4fb8e8ed762c6c9ccd732af4d4315d69639",
-    ".obsidian/plugins/better-pandoc-reference-list/data.json": "2bfe1fa05964f11963f877df8c9afd1c3a41cae6c9711c74b029e385ca11d648",
+    ".obsidian/plugins/better-pandoc-reference-list/data.json": "bc60026f995a29dc77f6286ba63bf2f67a779ba0e6ea7532e351b4b72882c9cc",
     ".obsidian/plugins/local-fira-math/README.md": "877b889227b7b7f491bef92ee7d107f7a4c11b0cda30760b2393abc3ebb5a990",
     ".obsidian/plugins/local-fira-math/font/LICENSE-FIRA-OFL.txt": "d91e145d7fabda1263178ec018ec7d97218856dc9f3e2d1a455d976896606c25",
     ".obsidian/plugins/local-fira-math/font/LICENSE-MATHJAX-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -135,6 +135,7 @@
     ".obsidian/snippets/readable-width.css": "2f2812b2c4cd20f130aa10bd1938633d537fbbf939005b99b5b0970a19756efe",
     ".obsidian/snippets/theorem-callouts.css": "2ede9bd41886d45105c758d5cb4cbc58272d580272a57effa5f495693398c8a4",
     "_bibliography/refs.bib": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "_math/preamble.sty": "0e30fa2619de3d38394ddb6a4025e3c9f4bf410933ab5a6f40993fa14c53f5d8"
+    "_math/preamble.sty": "0e30fa2619de3d38394ddb6a4025e3c9f4bf410933ab5a6f40993fa14c53f5d8",
+    "_bibliography/compact-alphabetic.csl": "fdc8ff533c37220387488d7e6c054dc098451c427946201cba4f6a717d62d824"
   }
 }

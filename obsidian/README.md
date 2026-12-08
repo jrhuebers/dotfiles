@@ -71,7 +71,8 @@ Before expecting the complete appearance:
    All seven IDs are recorded, but the starter's activation list is deliberately
    `[]`. The three custom plugin directories are already installed locally.
 5. Check Extended MathJax → `_math/preamble.sty`, and Better Pandoc Reference List
-   → the actual Pandoc path and `_bibliography/refs.bib`, IEEE, Zotero off.
+   → the actual Pandoc path and `_bibliography/refs.bib`, compact alphabetic CSL,
+   Zotero off.
 6. Reload/reopen the scratch vault when you choose; verify the guide's checklist.
    This script never opens Obsidian or enables its CLI.
 
@@ -84,9 +85,12 @@ until that plugin is enabled; native autosave still works. The conversion affect
 the whole active note, including literal code examples, and is one undoable edit.
 
 The bibliography is intentionally empty: native `[@key]` citations need your own
-matching BibTeX entries. Font loading is offline, but the IEEE CSL URL tracks
-upstream `master` and the citation plugin may need network/cache for style and
-locale resolution. No claim of fully offline citation rendering is made.
+matching BibTeX entries. The bundled `_bibliography/compact-alphabetic.csl`
+provides author/year labels with disambiguating suffixes and IEEE-format entries;
+its original attribution and CC BY-SA 3.0 license are retained. The plugin's URL
+points to that style in dotfiles and may still need network/cache for style and
+locale resolution. Font loading is offline; fully offline citation rendering is
+not claimed.
 
 ## Verify without touching research
 
@@ -97,7 +101,8 @@ python3 -m unittest discover -s obsidian/latex-to-obsidian/tests -v
 node obsidian/tests/test_math_spacing_refresh.cjs
 ```
 
-The current portable snapshot passed 23 starter tests and 71 converter tests.
+The current portable snapshot passed 23 starter safety tests, four citation-style
+checks (two use Pandoc when available), and 71 converter tests.
 Rendering/GUI verification is a separate layer; use the system guide and converter
 renderer instructions. Fira needs Obsidian's MathJax **4.1 CHTML** engine and falls
 back with a notice on incompatibility. Desktop Pandoc plugins and the renderer

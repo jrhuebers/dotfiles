@@ -183,7 +183,7 @@ placeholder, not an assertion that such an entry exists in your bibliography.
 3. **The shared bibliography** supplies the records for the citekeys.
 
 Current configuration uses `/opt/homebrew/bin/pandoc`, the vault-relative
-`_bibliography/refs.bib`, IEEE CSL from the citation-style-language repository,
+`_bibliography/refs.bib`, the bundled **compact alphabetic** CSL style,
 `en-US`, a 400ms tooltip delay, completion enabled, and citation rendering in
 both editing and Reading modes. Zotero pulling is **off**. The bibliography's
 contents were not inspected for this guide and are not part of the starter.
@@ -191,10 +191,27 @@ An empty starter cannot resolve your real citations until you supply it.
 
 The executable path is machine-specific: use the actual Pandoc path on the new
 machine, not blindly the Homebrew path above. A configured path is not proof
-that Pandoc runs. The CSL URL is remote, so style acquisition can be a separate
-network/cache failure even when the local bibliography and Pandoc are fine.
+that Pandoc runs. The plugin loads the style from its dotfiles raw-GitHub URL/cache, so style or
+locale acquisition can still fail independently of the bibliography and Pandoc.
+The same style is bundled at `_bibliography/compact-alphabetic.csl` for explicit
+local/Pandoc use; the plugin's configured URL is recorded in `dependencies.json`.
 This plugin is desktop-only. It is not needed for native dollar math, and
 Pandoc export is not the same operation as Obsidian's native PDF export.
+
+Citations now use labels such as **[HoJA20]** and **[SSKK21]**, not note-local
+numbers. The processor constructs compact author/year labels from bibliography
+metadata, not from the spelling/year in the citation key. Repeated labels receive
+letter suffixes such as `[Smit21a]` / `[Smit21b]`; the generated reference list uses
+the same labels and is alphabetically sorted. Locators and citation links remain.
+No note or bibliography-record rewriting is required. This uses citeproc's
+trigraph convention, not an exact emulation of BibLaTeX's `alphabetic` algorithm;
+missing years can yield `00`, and missing authors fall back to title letters.
+
+The CSL preserves IEEE's reference-entry formatting, with modified labels/sorting.
+It is derived from the IEEE CSL under **CC BY-SA 3.0**, retaining its credits,
+template link and license in the bundled file. After changing the style setting
+on disk, toggle **Better Pandoc Reference List** off/on once to load it. This is
+not a request to reload the app, change citation keys or insert static references.
 
 ## Appearance: Minimal plus small, named layers
 

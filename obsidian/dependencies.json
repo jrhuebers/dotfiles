@@ -122,9 +122,14 @@
     ]
   },
   "citation_style": {
-    "url": "https://raw.githubusercontent.com/citation-style-language/styles/master/ieee.csl",
-    "style": "IEEE",
-    "note": "URL currently tracks upstream master; CSL bytes are not pinned or bundled. First resolution may require network/cache. Never claim citation rendering fully offline."
+    "url": "https://raw.githubusercontent.com/jrhuebers/dotfiles/main/obsidian/preset/_bibliography/compact-alphabetic.csl",
+    "style": "Compact alphabetic labels (IEEE bibliography)",
+    "file": "_bibliography/compact-alphabetic.csl",
+    "sha256": "fdc8ff533c37220387488d7e6c054dc098451c427946201cba4f6a717d62d824",
+    "template": "https://www.zotero.org/styles/ieee",
+    "template_sha256": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3",
+    "license": "CC-BY-SA-3.0",
+    "note": "Custom label style derived from IEEE; original credits/rights retained. Citeproc generates author/year trigraph labels with disambiguating suffixes. Bundled for explicit local/Pandoc use; plugin uses the URL/cache and may still need network for style/locale resolution."
   },
   "starter_deviations": [
     "Community plugins initially disabled; review/install/enable explicitly in the desired order.",
